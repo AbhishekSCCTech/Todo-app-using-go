@@ -49,10 +49,8 @@ todos(id TEXT PK, user_id TEXT NOT NULL, title TEXT NOT NULL, description TEXT N
       status TEXT NOT NULL CHECK(status IN ('pending','completed')),
       priority TEXT NOT NULL CHECK(priority IN ('low','medium','high')),
       due_date TEXT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completed_at TEXT NULL)
-tags(id TEXT PK, user_id TEXT NOT NULL, name TEXT NOT NULL, UNIQUE(user_id, name))
-todo_tags(todo_id TEXT REFERENCES todos(id) ON DELETE CASCADE, tag_id TEXT REFERENCES tags(id) ON DELETE CASCADE,
-          PRIMARY KEY(todo_id, tag_id))
-INDEX todos(user_id, status), todos(user_id, due_date)
+todo_tags(todo_id TEXT REFERENCES todos(id) ON DELETE CASCADE, tag TEXT NOT NULL, PRIMARY KEY(todo_id, tag))
+INDEX todos(user_id, created_at), todos(user_id, status), todos(user_id, due_date), todo_tags(tag)
 ```
 IDs are UUID v7 strings. Times are RFC 3339 UTC strings.
 
