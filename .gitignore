@@ -1,0 +1,21 @@
+# build output
+/bin/
+*.exe
+
+# local data
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# secrets / keys
+*.pem
+.env
+
+# test & load output
+coverage.out
+/loadtest/out/
+
+# editor
+.vscode/
+.idea/
