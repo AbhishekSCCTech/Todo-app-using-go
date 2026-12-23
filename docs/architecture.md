@@ -25,7 +25,7 @@ The decisions and their reasons are in @docs/slices/00-project/brainstorm.md.
 
 ## go-kit layering (per service)
 ```
-transport_http.go   HTTP ⇄ request/response structs (decode/encode, routes via gorilla/mux)
+transport_http.go   HTTP ⇄ request/response structs (decode/encode, routes on stdlib http.ServeMux)
         │
 endpoint.go         endpoint.Endpoint wrappers: one per operation
         │

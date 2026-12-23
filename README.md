@@ -26,11 +26,19 @@ gh auth login
 sh scripts/github-setup.sh            # labels, milestones, issues (run once)
 ```
 
+## Run the auth service locally
+```sh
+task setup        # git hook + RSA keys in keys/
+task valkey       # Valkey in docker
+task run:auth     # http://localhost:8081/docs
+task test         # vet + gofmt + unit tests
+```
+
 ## Status
 | Slice | State |
 |---|---|
-| S0 Project setup | 🟡 docs, stories and features done; tooling pending |
-| S1 Auth service | ⚪ |
+| S0 Project setup | 🟡 done; GitHub issues pending `gh auth login` |
+| S1 Auth service | 🟢 code + tests done; live run pending Docker |
 | S2 Todo service | ⚪ |
 | S3 Docs & e2e | ⚪ |
 | S4 Load testing | ⚪ |
