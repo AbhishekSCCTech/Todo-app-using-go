@@ -5,3 +5,6 @@ import _ "embed"
 
 //go:embed auth.openapi.yaml
 var AuthSpec []byte
+
+//go:embed todo.openapi.yaml
+var TodoSpec []byte

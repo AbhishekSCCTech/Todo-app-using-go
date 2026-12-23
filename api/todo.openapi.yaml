@@ -1,0 +1,252 @@
+openapi: 3.0.3
+info:
+  title: Todo service
+  version: 1.0.0
+  description: |
+    Each user's own todos: CRUD, complete/reopen, due date, priority, tags, and filtered, sorted, paginated lists.
+    Every endpoint needs an access token from the auth service (`POST /v1/auth/login`).
+    Another user's todo always answers 404.
+    Stories: US-T1…T11, US-P1 in docs/stories.md.
+servers:
+  - url: /
+    description: This service
+security:
+  - bearerAuth: []
+tags:
+  - name: todos
+  - name: tags
+  - name: ops
+paths:
+  /v1/todos:
+    post:
+      tags: [todos]
+      summary: Create a todo (US-T1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateTodo' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    get:
+      tags: [todos]
+      summary: List my todos with filters, search, sort and pages (US-T6, T7, T8, T11)
+      description: |
+        Filters combine with AND. Default order is newest first. Ties are always broken by newest first.
+        When sorting by due_date, todos without a due date come last in both directions.
+        Repeated identical queries are served from a 60 s Valkey cache that every write invalidates.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, completed] } }
+        - { name: priority, in: query, schema: { type: string, enum: [low, medium, high] } }
+        - { name: tag, in: query, schema: { type: string }, description: Todos that have this tag }
+        - { name: due_before, in: query, schema: { type: string, format: date-time } }
+        - { name: due_after, in: query, schema: { type: string, format: date-time } }
+        - { name: q, in: query, schema: { type: string }, description: Case-insensitive text in title or description }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, due_date, priority], default: created_at } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: One page of todos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TodoPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/todos/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [todos]
+      summary: Get one todo (US-T2)
+      responses:
+        '200':
+          description: The todo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [todos]
+      summary: Update some fields (US-T3)
+      description: |
+        Only the fields sent are changed. `"due_date": null` clears the due date and `"tags": []` removes all tags.
+        Sending `status` is rejected with 422; use /complete or /reopen.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateTodo' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [todos]
+      summary: Delete a todo (US-T4)
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/todos/{id}/complete:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [todos]
+      summary: Mark as completed (US-T5). Idempotent; completed_at is kept.
+      responses:
+        '200':
+          description: Completed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/todos/{id}/reopen:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [todos]
+      summary: Mark as pending again (US-T5). Clears completed_at.
+      responses:
+        '200':
+          description: Reopened
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tags:
+    get:
+      tags: [tags]
+      summary: Tags in use on my todos, with counts (US-T9)
+      responses:
+        '200':
+          description: Tags sorted by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TagCount' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /healthz:
+    get:
+      tags: [ops]
+      security: []
+      summary: Liveness (US-P1)
+      responses:
+        '200': { description: Process is running }
+  /readyz:
+    get:
+      tags: [ops]
+      security: []
+      summary: Readiness — SQLite and Valkey reachable (US-P1)
+      responses:
+        '200': { description: Ready }
+        '503': { description: A dependency is down }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Priority:
+      type: string
+      enum: [low, medium, high]
+    Tag:
+      type: string
+      pattern: '^[a-z0-9-]{1,30}$'
+      description: Lower-cased on input
+    CreateTodo:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: Trimmed, example: Buy milk }
+        description: { type: string, maxLength: 2000, default: '' }
+        priority: { allOf: [{ $ref: '#/components/schemas/Priority' }], default: medium }
+        due_date: { type: string, format: date-time, nullable: true, example: '2027-01-15T18:00:00Z' }
+        tags:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/Tag' }
+          description: De-duplicated and sorted
+    UpdateTodo:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        priority: { $ref: '#/components/schemas/Priority' }
+        due_date: { type: string, format: date-time, nullable: true }
+        tags:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/Tag' }
+    Todo:
+      type: object
+      required: [id, title, description, status, priority, due_date, tags, created_at, updated_at, completed_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [pending, completed] }
+        priority: { $ref: '#/components/schemas/Priority' }
+        due_date: { type: string, format: date-time, nullable: true }
+        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time, nullable: true }
+    TodoPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Todo' } }
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer, description: Number of todos matching the filters across all pages }
+    TagCount:
+      type: object
+      required: [name, count]
+      properties:
+        name: { $ref: '#/components/schemas/Tag' }
+        count: { type: integer }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [bad_request, validation_failed, unauthorized, not_found, conflict, too_many_requests, unavailable, internal]
+            message: { type: string }
+  responses:
+    BadRequest:
+      description: Malformed JSON, wrong field type, or invalid query parameter
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Missing, invalid, expired or revoked token
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: No such todo for this user
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationFailed:
+      description: A field breaks a rule (title, priority, due_date format, tags) or status was sent in PATCH
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

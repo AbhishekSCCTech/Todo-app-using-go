@@ -51,6 +51,16 @@ tasks:
     cmds:
       - go run ./cmd/auth
 
+  run:todo:
+    desc: Run the todo service locally on :8082 (needs `task valkey` and `task keys`)
+    deps: [keys]
+    env:
+      HTTP_ADDR: ":8082"
+      DB_PATH: data/todo.db
+      VALKEY_ADDR: "{{.VALKEY_ADDR}}"
+    cmds:
+      - go run ./cmd/todo
+
   down:
     desc: Stop docker compose services
     cmds:
