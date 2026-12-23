@@ -1,0 +1,11 @@
+# Local development dependencies. The services join here in S3 (e2e) once their images exist.
+services:
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

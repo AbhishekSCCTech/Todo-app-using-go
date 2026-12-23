@@ -1,0 +1,57 @@
+# https://taskfile.dev — run `task --list` to see everything.
+version: "3"
+
+vars:
+  VALKEY_ADDR: localhost:6379
+
+tasks:
+  setup:
+    desc: One-time setup for a fresh clone (git hook + dev keys)
+    cmds:
+      - git config core.hooksPath .githooks
+      - task: keys
+
+  keys:
+    desc: Generate the RSA key pair used to sign access tokens (keys/, git-ignored)
+    cmds:
+      - go run ./cmd/keygen -out keys
+    status:
+      - test -f keys/private.pem
+
+  test:
+    desc: Vet, check formatting and run unit tests
+    cmds:
+      - go vet ./...
+      - test -z "$(gofmt -l .)" || (gofmt -l . && echo "run gofmt -w ." && exit 1)
+      - go test -count=1 ./... # CI adds -race (needs CGO, which Windows lacks by default)
+
+  cover:
+    desc: Unit tests with a coverage report
+    cmds:
+      - go test -coverprofile=coverage.out ./internal/...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build all service binaries into bin/
+    cmds:
+      - go build -o bin/ ./cmd/...
+
+  valkey:
+    desc: Start only Valkey (docker compose) for running services with `go run`
+    cmds:
+      - docker compose up -d valkey
+
+  run:auth:
+    desc: Run the auth service locally on :8081 (needs `task valkey` and `task keys`)
+    deps: [keys]
+    env:
+      HTTP_ADDR: ":8081"
+      DB_PATH: data/auth.db
+      VALKEY_ADDR: "{{.VALKEY_ADDR}}"
+    cmds:
+      - go run ./cmd/auth
+
+  down:
+    desc: Stop docker compose services
+    cmds:
+      - docker compose down
