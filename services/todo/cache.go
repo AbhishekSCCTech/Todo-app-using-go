@@ -34,9 +34,10 @@ type Cache struct {
 	client valkey.Client
 	ttl    time.Duration
 	log    *slog.Logger
-	// lostInvalidation is set when an INCR of a user version failed, so
-	// entries cached before the failure may be stale once Valkey is back.
-	lostInvalidation atomic.Bool
+	// lostInvalidations counts failed INCRs of user versions since the last
+	// epoch bump. While it is non-zero, entries cached before a failure may
+	// be stale, so no request may use the cache without bumping the epoch.
+	lostInvalidations atomic.Int64
 }
 
 // NewValkeyClient connects to Valkey at addr. ForceSingleClient makes it
@@ -87,12 +88,15 @@ func (c *Cache) Version(ctx context.Context, uid int64) (ver string, ok bool) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, cacheOpTimeout)
 	defer cancel()
-	if c.lostInvalidation.Swap(false) {
+	// The counter is cleared only after a successful bump, and only if no new
+	// failure arrived meanwhile, so concurrent requests never read under the
+	// old epoch while a bump is pending.
+	if n := c.lostInvalidations.Load(); n > 0 {
 		if err := c.client.Do(ctx, c.client.B().Incr().Key(epochKey).Build()).Error(); err != nil {
-			c.lostInvalidation.Store(true)
 			c.warn(ctx, "epoch", err)
 			return "", false
 		}
+		c.lostInvalidations.CompareAndSwap(n, 0)
 		c.log.InfoContext(ctx, "valkey back after lost invalidations, started a new cache epoch")
 	}
 	vals, err := c.client.Do(ctx, c.client.B().Mget().Key(epochKey, versionKey(uid)).Build()).ToArray()
@@ -163,7 +167,7 @@ func (c *Cache) Invalidate(ctx context.Context, uid int64) {
 	ctx, cancel := context.WithTimeout(ctx, cacheOpTimeout)
 	defer cancel()
 	if err := c.client.Do(ctx, c.client.B().Incr().Key(versionKey(uid)).Build()).Error(); err != nil {
-		c.lostInvalidation.Store(true)
+		c.lostInvalidations.Add(1)
 		c.warn(ctx, "invalidate", err)
 	}
 }

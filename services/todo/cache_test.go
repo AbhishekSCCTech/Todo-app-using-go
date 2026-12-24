@@ -185,24 +185,54 @@ func TestCacheFailOpenWhenValkeyStops(t *testing.T) {
 	}
 
 	// Valkey comes back on the same address with its old entries (the list
-	// cached before the outage). The client reconnects, the lost
-	// invalidations start a new epoch, and the data written during the
-	// outage is visible.
+	// cached before the outage). The client multiplexes several connections,
+	// so some may still be dead pre-outage ones and fail once each; until the
+	// epoch bump succeeds the cache is skipped. Every read must be fresh, and
+	// the lost invalidations must start a new epoch.
 	if err := m.Restart(); err != nil {
 		t.Fatal(err)
 	}
-	deadline := time.Now().Add(5 * time.Second)
-	for s.cache.Ping(ctx) != nil {
-		if time.Now().After(deadline) {
-			t.Fatal("client did not reconnect")
+	fresh := func() {
+		t.Helper()
+		if p := listAll(t, s, 1); p.Total != 1 || p.Items[0].Title != "Offline cache" || !p.Items[0].Completed {
+			t.Fatalf("after restart: %+v", p)
 		}
-		time.Sleep(50 * time.Millisecond)
 	}
-	if p := listAll(t, s, 1); p.Total != 1 || p.Items[0].Title != "Offline cache" || !p.Items[0].Completed {
-		t.Errorf("after restart: %+v", p)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		fresh()
+		if v, _ := m.Get("todos:epoch"); v == "1" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("epoch not bumped after restart; logs: %s", logs.String())
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
+	fresh() // now served under the new epoch
 	if v, _ := m.Get("todos:epoch"); v != "1" {
 		t.Errorf("epoch = %q, want 1", v)
+	}
+}
+
+// While an epoch bump is pending, every read skips the cache; the
+// lost-invalidation counter is cleared only after a successful bump.
+func TestCacheEpochBumpPendingSkipsCache(t *testing.T) {
+	s, _, m, _ := newCachedService(t)
+	ctx := context.Background()
+	s.cache.lostInvalidations.Add(1)
+	m.SetError("down") // every command fails, so the bump cannot succeed
+	for range 2 {
+		if _, ok := s.cache.Version(ctx, 1); ok {
+			t.Fatal("cache used while the epoch bump is pending")
+		}
+	}
+	m.SetError("")
+	if ver, ok := s.cache.Version(ctx, 1); !ok || ver != "1.0" {
+		t.Errorf("Version = %q, %v; want 1.0, true", ver, ok)
+	}
+	if n := s.cache.lostInvalidations.Load(); n != 0 {
+		t.Errorf("lostInvalidations = %d after a successful bump", n)
 	}
 }
 
