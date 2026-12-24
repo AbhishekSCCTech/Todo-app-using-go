@@ -21,7 +21,8 @@ Feature: User registration
 
   @AC-001 @AC-003 @boundary
   Scenario Outline: Password length boundaries
-    When I send POST "/v1/auth/register" with email "<email>" and a password of <length> characters
+    # The limit counts bytes (bcrypt), not characters (D-017).
+    When I send POST "/v1/auth/register" with email "<email>" and an ASCII password of <length> characters
     Then the response status is <status>
 
     Examples:
@@ -30,6 +31,12 @@ Feature: User registration
       | len8@example.com    | 8      | 201    |
       | len72@example.com   | 72     | 201    |
       | len73@example.com   | 73     | 400    |
+
+  @AC-003 @boundary
+  Scenario: A multi-byte password over 72 bytes is rejected
+    When I send POST "/v1/auth/register" with email "utf8@example.com" and a password of 37 "é" characters (74 bytes)
+    Then the response status is 400
+    And the error code is "validation_failed"
 
   @AC-003 @validation
   Scenario Outline: Reject invalid registration input
@@ -50,6 +57,7 @@ Feature: User registration
       | no local part      | {"email":"@b.com","password":"s3cretpass"}        |
       | missing password   | {"email":"x1@example.com"}                        |
       | short password     | {"email":"x2@example.com","password":"short"}     |
+      | malformed JSON     | {"email":"x3@example.com","password":             |
 
   @AC-002 @conflict
   Scenario Outline: Reject a duplicate email regardless of case

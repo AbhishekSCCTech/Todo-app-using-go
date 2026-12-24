@@ -137,3 +137,35 @@ Feature: Read and list todos
       | id       |
       | +title   |
       | TITLE    |
+
+  @AC-015 @boundary
+  Scenario: Equal sort keys are ordered by id
+    Given I have 4 todos with the same title "same"
+    When I send GET "/v1/todos?sort=title&page_size=2&page=1" and then with "page=2"
+    Then the two pages together contain each of the 4 todos exactly once
+    And within equal titles the items are in ascending id order
+    And with "sort=-title" they are in descending id order
+
+  @AC-013 @AC-014 @AC-015 @validation
+  Scenario Outline: Reject non-numeric or unknown query values
+    When I send GET "/v1/todos?<query>"
+    Then the response status is 400
+    And the error code is "validation_failed"
+
+    Examples:
+      | query            |
+      | page=abc         |
+      | page_size=x      |
+      | completed=maybe  |
+      | completed=1      |
+
+  @AC-015 @validation
+  Scenario Outline: Reject a non-numeric todo id
+    When I send <method> "/v1/todos/abc"
+    Then the response status is 400
+    And the error code is "validation_failed"
+
+    Examples:
+      | method |
+      | GET    |
+      | DELETE |

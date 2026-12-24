@@ -41,6 +41,17 @@ Feature: Update, complete and reopen a todo
     And "completed_at" is an RFC 3339 timestamp not earlier than "created_at"
     And GET "/v1/todos/{T.id}" returns the same "completed" and "completed_at"
 
+  @AC-011 @boundary
+  Scenario: Completing an already completed todo keeps completed_at
+    Given T was completed at time C
+    When I send PATCH "/v1/todos/{T.id}" with body:
+      """json
+      {"completed":true}
+      """
+    Then the response status is 200
+    And "completed_at" is still C
+    And "updated_at" is refreshed and has fractional seconds
+
   @AC-011 @happy
   Scenario: Reopen a completed todo
     Given T is completed
@@ -67,6 +78,7 @@ Feature: Update, complete and reopen a todo
       | empty title            | {"title":""}                 |
       | blank title            | {"title":"   "}              |
       | malformed JSON         | {"title":                    |
+      | wrong type             | {"completed":"yes"}          |
 
   @AC-009 @boundary
   Scenario Outline: Length limits apply to updates
@@ -79,6 +91,15 @@ Feature: Update, complete and reopen a todo
       | title       | 201    | 400    |
       | description | 2000   | 200    |
       | description | 2001   | 400    |
+
+  @AC-015 @validation
+  Scenario: Reject a non-numeric id on update
+    When I send PATCH "/v1/todos/abc" with body:
+      """json
+      {"title":"x"}
+      """
+    Then the response status is 400
+    And the error code is "validation_failed"
 
   @AC-010 @AC-011 @not-found
   Scenario: Update a todo that does not exist

@@ -15,6 +15,7 @@ Feature: Token-protected identity endpoints
     When I send GET "/v1/auth/me" with header "Authorization: Bearer {token}"
     Then the response status is 200
     And the response body has "id" equal to Alice's user id and "email" equal to "alice@example.com"
+    And "created_at" is an RFC 3339 timestamp
 
   @AC-005 @happy
   Scenario: Validate a token

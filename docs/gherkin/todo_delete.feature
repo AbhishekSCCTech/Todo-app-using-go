@@ -36,9 +36,10 @@ Feature: Delete a todo
     And T still exists
 
   @AC-017 @transaction @integration
-  Scenario: A failed event write rolls back the delete
-    Given inserting into todo_events will fail
+  Scenario: Delete removes the todo and its history atomically
+    Given T has todo_events rows "created" and "completed" in todo.db
     When I send DELETE "/v1/todos/{T.id}"
-    Then the response status is 500
-    And the error code is "internal_error"
-    And T still exists in todo.db
+    Then the response status is 204
+    And todo.db has no todos row and no todo_events rows for T
+    # D-017: todo_events.todo_id is an FK with ON DELETE CASCADE, so the
+    # history goes in the same statement and no "deleted" event is kept.

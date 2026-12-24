@@ -8,9 +8,9 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 | Type | AC | Given / When / Then |
 |---|---|---|
 | Success | AC-001 | Given `new@example.com` is not registered, when `POST /v1/auth/register {"email":"new@example.com","password":"s3cretpass"}`, then 201 with `{id,email,created_at}` and no password field. The `users` row holds a bcrypt hash (`$2a$`/`$2b$` prefix) and never the plaintext. |
-| Validation | AC-003 | An invalid email (`""`, `not-an-email`, `a@`, `@b.com`), or a missing email or password: 400 `validation_failed`, and no user is created. |
-| Validation | AC-003 | A password of 0 or 7 characters, or 73 or more: 400 `validation_failed`. |
-| Boundary | AC-001, AC-003 | A password of exactly 8 or exactly 72 characters: 201. 7 or 73: 400. |
+| Validation | AC-003 | An invalid email (`""`, `not-an-email`, `a@`, `@b.com`), a missing email or password, or a malformed JSON body: 400 `validation_failed`, and no user is created. |
+| Validation | AC-003 | A password of 0 or 7 bytes, or 73 bytes or more: 400 `validation_failed`. The limit counts bytes, so 37 two-byte characters (74 bytes) are rejected. |
+| Boundary | AC-001, AC-003 | A password of exactly 8 or exactly 72 bytes: 201. 7 or 73 bytes: 400. |
 | Error (conflict) | AC-002 | Given `alice@example.com` exists, registering `alice@example.com` or `ALICE@Example.COM` returns 409 `email_taken`, and the original account still logs in with its original password. |
 
 ## US-02 Log in
@@ -18,13 +18,14 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 |---|---|---|
 | Success | AC-004 | Given Alice is registered, when `POST /v1/auth/login` with her credentials, then 200 `{access_token, token_type:"Bearer", expires_in}`, with `expires_in` = `JWT_TTL` in seconds (3600 by default) and a token accepted by `GET /v1/auth/me`. |
 | Authentication | AC-004 | A wrong password, or an unknown email: 401 `invalid_credentials`. Both responses have the **same message**. |
+| Validation | AC-003, AC-004 | A malformed JSON body on login: 400 `validation_failed` (D-017). |
 | Boundary | AC-004 | Login with a different-case email (`ALICE@example.com`) behaves like the registered email (case-insensitive identity, BR-02). |
 | Error (persistence) | AC-007 | Given Alice registered and the auth service restarts, when she logs in again, then 200: the account survived in SQLite. |
 
 ## US-03 View profile / validate token
 | Type | AC | Given / When / Then |
 |---|---|---|
-| Success | AC-005 | With a valid token, `GET /v1/auth/me` returns 200 `{id,email,…}` and `GET /v1/auth/validate` returns 200 `{user_id,email}` for the token's user. |
+| Success | AC-005 | With a valid token, `GET /v1/auth/me` returns 200 `{id,email,created_at}` and `GET /v1/auth/validate` returns 200 `{user_id,email}` for the token's user. |
 | Authentication | AC-006 | With no `Authorization` header, a non-Bearer scheme, a malformed token, a token signed with another secret, an `alg` other than HS256, a wrong `iss`, or an expired token, any protected endpoint on either service (`/v1/auth/me`, `/v1/auth/validate`, all `/v1/todos*`) returns 401 `unauthorized`. |
 | Boundary | AC-006 | A token whose `exp` has just passed is rejected (401). The same token before `exp` is accepted. |
 
@@ -44,7 +45,7 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 |---|---|---|
 | Success | AC-013 | `GET /v1/todos` returns 200 `{items,page,page_size,total}` with only the caller's todos. Without parameters, `page=1` and `page_size=20`. |
 | Boundary | AC-013 | Given Alice has 25 todos: `page=1&page_size=20` returns 20 items with total 25. `page=2` returns 5. `page=3` returns `[]` with total 25. `page_size=1` and `page_size=100` are accepted. |
-| Validation | AC-013 | `page=0`, `page=-1`, `page_size=0`, `page_size=101`: 400 `validation_failed`. |
+| Validation | AC-013 | `page=0`, `page=-1`, `page_size=0`, `page_size=101`, and non-numeric values such as `page=abc` or `page_size=x`: 400 `validation_failed`. |
 | Authentication | AC-006 | Without a valid token: 401 `unauthorized`. |
 
 ## US-06 Filter and search
@@ -52,7 +53,8 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 |---|---|---|
 | Success | AC-014 | `completed=true` returns only completed todos, and `completed=false` only open ones. `total` matches the filter. |
 | Success | AC-014 | `q=MILK` matches the title "Buy milk" and the description "...milk..." case-insensitively. Todos matching in neither field are excluded. |
-| Boundary | AC-014 | `q` with no matches returns `items: []` with `total: 0`. `completed` and `q` together are combined with AND. |
+| Boundary | AC-014 | `q` with no matches returns `items: []` with `total: 0`. `completed` and `q` together are combined with AND. `%` and `_` in `q` match literally. |
+| Validation | AC-015 | Any `completed` value other than `true` or `false` (e.g. `completed=maybe`): 400 `validation_failed`. |
 | Authorization | AC-014, AC-016 | Bob's todos never appear, even when they match `q`. |
 
 ## US-07 Sort
@@ -60,12 +62,14 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 |---|---|---|
 | Success | AC-015 | Each of `created_at`, `-created_at`, `title`, `-title`, `updated_at`, `-updated_at` returns the items in that order. Without `sort`, the order is `-created_at` (newest first). |
 | Validation | AC-015 | `sort=priority`, `sort=+title`, `sort=TITLE` or `sort=id`: 400 `validation_failed`. |
+| Boundary | AC-015 | Todos with equal sort keys are ordered by `id` in the same direction, so consecutive pages never overlap or skip a todo. |
 
 ## US-08 View one todo
 | Type | AC | Given / When / Then |
 |---|---|---|
 | Success | AC-010 | `GET /v1/todos/{id}` for the caller's todo returns 200 with the full Todo. |
 | Error | AC-010 | A nonexistent id (for example `999999`) returns 404 `not_found`. |
+| Validation | AC-015 | A non-numeric id (`/v1/todos/abc`) on GET, PATCH or DELETE: 400 `validation_failed`. |
 | Authorization | AC-016 | Bob's todo id returns 404 `not_found`, never 403 (see US-12). |
 | Authentication | AC-006 | Without a valid token: 401 `unauthorized`. |
 
@@ -74,7 +78,8 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 |---|---|---|
 | Success | AC-011 | `PATCH /v1/todos/{id} {"title":"New"}` returns 200. The title changes, the description and `completed` are unchanged, `updated_at` is refreshed, and `created_at` is unchanged. |
 | Success | AC-011 | `{"description":"..."}` alone changes only the description. |
-| Success | AC-011 | `{"completed":true}` returns 200 with `completed:true` and `completed_at` set to a timestamp ≥ `created_at`. |
+| Success | AC-011 | `{"completed":true}` returns 200 with `completed:true` and `completed_at` set to a timestamp ≥ `created_at`. Timestamps have fractional seconds. |
+| Boundary | AC-011 | `{"completed":true}` on a todo that is already complete returns 200, keeps the original `completed_at`, and refreshes `updated_at`. |
 | Success | AC-011 | Reopening with `{"completed":false}` returns 200 with `completed:false` and `completed_at:null`. |
 | Validation | AC-009 | A title that is `""`, blank, or 201 characters, a description of 2001 characters, or malformed JSON: 400 `validation_failed`, and the todo is unchanged. |
 | Error | AC-010, AC-011 | PATCH on a nonexistent id: 404 `not_found`. |
@@ -89,7 +94,7 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 | Error | AC-012 | A second DELETE of the same id, or a DELETE of a nonexistent id: 404 `not_found`. |
 | Authorization | AC-016 | DELETE on Bob's todo: 404 `not_found`, and Bob can still GET it. |
 | Authentication | AC-006 | Without a valid token: 401 `unauthorized`, and the todo still exists. |
-| Error (atomicity) | AC-017 | The delete and its event write commit or roll back together. If the event write fails: 500 `internal_error`, and the todo still exists. (See Q-01 on the cascade.) |
+| Success (atomicity) | AC-017 | The delete removes the todo and all its `todo_events` rows in one transaction (FK `ON DELETE CASCADE`). No event row survives the delete (D-017). |
 
 ## US-12 Keep my todos private
 | Type | AC | Given / When / Then |
@@ -101,7 +106,7 @@ Conventions: auth = `http://localhost:8081`, todo = `http://localhost:8082`. "Er
 ## US-13 Reliable change history
 | Type | AC | Given / When / Then |
 |---|---|---|
-| Success | AC-017 | Create, update and delete each write one `todo_events` row in the same transaction as the todo change. |
+| Success | AC-017 | Create and update each write one `todo_events` row (`created`, `updated`, `completed` or `reopened`) in the same transaction as the todo change. Delete removes the todo and its events atomically. |
 | Error | AC-017 | Integration test (injected failure): when the event insert fails, the todo change is rolled back, and when the todo write fails, no event is stored. |
 
 ## US-14 Fast reads that are never stale
