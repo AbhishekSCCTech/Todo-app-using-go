@@ -136,6 +136,63 @@ func TestHTTPLoginAndMe(t *testing.T) {
 	}
 }
 
+// BUG-1-1: a body with data after the JSON object is malformed (AC-003, D-017 Q-04).
+func TestHTTPTrailingDataRejected(t *testing.T) {
+	srv := newTestServer(t)
+	creds := `{"email":"a@example.com","password":"password123"}`
+	for _, path := range []string{"/v1/auth/register", "/v1/auth/login"} {
+		for _, suffix := range []string{" garbage", `{"a":1}`, "}"} {
+			status, body := do(t, "POST", srv.URL+path, "", creds+suffix)
+			if status != http.StatusBadRequest || errCode(body) != "validation_failed" {
+				t.Fatalf("%s with suffix %q: %d %v", path, suffix, status, body)
+			}
+		}
+	}
+	// Nothing was registered, and trailing whitespace is still accepted.
+	if status, body := do(t, "POST", srv.URL+"/v1/auth/register", "", creds+"\n  "); status != http.StatusCreated {
+		t.Fatalf("register with trailing whitespace: %d %v", status, body)
+	}
+}
+
+// BUG-1-3: unknown routes and wrong methods use the JSON error shape (BR-22).
+func TestHTTPUnknownRouteAndMethod(t *testing.T) {
+	srv := newTestServer(t)
+	for _, path := range []string{"/", "/v1/nope", "/v1/auth/register/", "/v1/todos"} {
+		status, body := do(t, "GET", srv.URL+path, "", "")
+		if status != http.StatusNotFound || errCode(body) != "not_found" {
+			t.Fatalf("GET %s: %d %v", path, status, body)
+		}
+	}
+
+	for _, tc := range []struct{ method, path, allow string }{
+		{"GET", "/v1/auth/register", "POST"},
+		{"PUT", "/v1/auth/login", "POST"},
+		{"POST", "/v1/auth/me", "GET, HEAD"},
+		{"DELETE", "/v1/auth/validate", "GET, HEAD"},
+		{"POST", "/healthz", "GET, HEAD"},
+		{"PATCH", "/readyz", "GET, HEAD"},
+	} {
+		req, err := http.NewRequest(tc.method, srv.URL+tc.path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var body map[string]any
+		err = json.NewDecoder(resp.Body).Decode(&body)
+		resp.Body.Close()
+		if err != nil {
+			t.Fatalf("%s %s: decode body: %v", tc.method, tc.path, err)
+		}
+		if resp.StatusCode != http.StatusMethodNotAllowed || errCode(body) != "method_not_allowed" ||
+			resp.Header.Get("Allow") != tc.allow || !strings.HasPrefix(resp.Header.Get("Content-Type"), "application/json") {
+			t.Fatalf("%s %s: %d allow=%q %v", tc.method, tc.path, resp.StatusCode, resp.Header.Get("Allow"), body)
+		}
+	}
+}
+
 func TestHTTPHealthAndReady(t *testing.T) {
 	srv := newTestServer(t)
 	if status, body := do(t, "GET", srv.URL+"/healthz", "", ""); status != http.StatusOK || body["status"] != "ok" {

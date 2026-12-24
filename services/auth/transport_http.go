@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"time"
@@ -21,19 +22,46 @@ func NewHTTPHandler(eps Endpoints, dbPing func(context.Context) error, log *slog
 		kithttp.ServerErrorHandler(errorLogger{log}),
 		kithttp.ServerBefore(authjwt.HTTPToContext()),
 	}
+	routes := []struct {
+		method, path string
+		h            http.Handler
+	}{
+		{"POST", "/v1/auth/register", kithttp.NewServer(eps.Register, decodeCredentials, httpx.EncodeJSON, opts...)},
+		{"POST", "/v1/auth/login", kithttp.NewServer(eps.Login, decodeCredentials, httpx.EncodeJSON, opts...)},
+		{"GET", "/v1/auth/me", kithttp.NewServer(eps.Me, kithttp.NopRequestDecoder, httpx.EncodeJSON, opts...)},
+		{"GET", "/v1/auth/validate", kithttp.NewServer(eps.Validate, kithttp.NopRequestDecoder, httpx.EncodeJSON, opts...)},
+		{"GET", "/healthz", httpx.Health()},
+		{"GET", "/readyz", httpx.Ready(map[string]func(context.Context) error{"sqlite": dbPing}, "sqlite")},
+	}
 	mux := http.NewServeMux()
-	mux.Handle("POST /v1/auth/register", kithttp.NewServer(eps.Register, decodeCredentials, httpx.EncodeJSON, opts...))
-	mux.Handle("POST /v1/auth/login", kithttp.NewServer(eps.Login, decodeCredentials, httpx.EncodeJSON, opts...))
-	mux.Handle("GET /v1/auth/me", kithttp.NewServer(eps.Me, kithttp.NopRequestDecoder, httpx.EncodeJSON, opts...))
-	mux.Handle("GET /v1/auth/validate", kithttp.NewServer(eps.Validate, kithttp.NopRequestDecoder, httpx.EncodeJSON, opts...))
-	mux.Handle("GET /healthz", httpx.Health())
-	mux.Handle("GET /readyz", httpx.Ready(map[string]func(context.Context) error{"sqlite": dbPing}, "sqlite"))
+	for _, rt := range routes {
+		mux.Handle(rt.method+" "+rt.path, rt.h)
+		// Any other method on a known path: JSON 405 (the method pattern above is more specific).
+		mux.Handle(rt.path, methodNotAllowed(rt.method))
+	}
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		httpx.EncodeError(r.Context(), httpx.NotFound("route not found"), w)
+	})
 	return mux
 }
 
+// methodNotAllowed answers 405 method_not_allowed with the Allow header.
+func methodNotAllowed(method string) http.HandlerFunc {
+	allow := method
+	if method == http.MethodGet {
+		allow = "GET, HEAD"
+	}
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Allow", allow)
+		httpx.EncodeError(r.Context(), &httpx.Error{Status: http.StatusMethodNotAllowed, Code: "method_not_allowed", Message: "method not allowed"}, w)
+	}
+}
+
+// decodeCredentials requires the body to be exactly one JSON object.
 func decodeCredentials(_ context.Context, r *http.Request) (any, error) {
 	var req credentialsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&req); err != nil {
+	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20))
+	if err := dec.Decode(&req); err != nil || dec.Decode(&struct{}{}) != io.EOF {
 		return nil, httpx.Validation("malformed JSON body")
 	}
 	return req, nil
