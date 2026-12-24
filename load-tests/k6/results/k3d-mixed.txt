@@ -1,0 +1,196 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load-tests/k6/scenarios.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 35s max duration (incl. graceful stop):
+              * mixed: 20 looping VUs for 30s (exec: mixedScenario, gracefulStop: 5s)
+
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+
+Run     [ 100% ] setup()
+mixed   [   0% ]
+time="2026-12-24T13:15:40+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+
+running (07.0s), 20/20 VUs, 75 complete and 0 interrupted iterations
+mixed   [   2% ] 20 VUs  00.7s/30s
+
+running (08.0s), 20/20 VUs, 193 complete and 0 interrupted iterations
+mixed   [   6% ] 20 VUs  01.7s/30s
+
+running (09.0s), 20/20 VUs, 287 complete and 0 interrupted iterations
+mixed   [   9% ] 20 VUs  02.7s/30s
+
+running (10.0s), 20/20 VUs, 404 complete and 0 interrupted iterations
+mixed   [  12% ] 20 VUs  03.7s/30s
+
+running (11.0s), 20/20 VUs, 500 complete and 0 interrupted iterations
+mixed   [  16% ] 20 VUs  04.7s/30s
+
+running (12.0s), 20/20 VUs, 565 complete and 0 interrupted iterations
+mixed   [  19% ] 20 VUs  05.7s/30s
+
+running (13.0s), 20/20 VUs, 688 complete and 0 interrupted iterations
+mixed   [  22% ] 20 VUs  06.7s/30s
+
+running (14.0s), 20/20 VUs, 812 complete and 0 interrupted iterations
+mixed   [  26% ] 20 VUs  07.7s/30s
+
+running (15.0s), 20/20 VUs, 931 complete and 0 interrupted iterations
+mixed   [  29% ] 20 VUs  08.7s/30s
+
+running (16.0s), 20/20 VUs, 1052 complete and 0 interrupted iterations
+mixed   [  32% ] 20 VUs  09.7s/30s
+
+running (17.0s), 20/20 VUs, 1184 complete and 0 interrupted iterations
+mixed   [  36% ] 20 VUs  10.7s/30s
+
+running (18.0s), 20/20 VUs, 1315 complete and 0 interrupted iterations
+mixed   [  39% ] 20 VUs  11.7s/30s
+
+running (19.0s), 20/20 VUs, 1451 complete and 0 interrupted iterations
+mixed   [  42% ] 20 VUs  12.7s/30s
+
+running (20.0s), 20/20 VUs, 1572 complete and 0 interrupted iterations
+mixed   [  46% ] 20 VUs  13.7s/30s
+
+running (21.0s), 20/20 VUs, 1708 complete and 0 interrupted iterations
+mixed   [  49% ] 20 VUs  14.7s/30s
+
+running (22.0s), 20/20 VUs, 1833 complete and 0 interrupted iterations
+mixed   [  52% ] 20 VUs  15.7s/30s
+
+running (23.0s), 20/20 VUs, 1958 complete and 0 interrupted iterations
+mixed   [  56% ] 20 VUs  16.7s/30s
+
+running (24.0s), 20/20 VUs, 2076 complete and 0 interrupted iterations
+mixed   [  59% ] 20 VUs  17.7s/30s
+
+running (25.0s), 20/20 VUs, 2200 complete and 0 interrupted iterations
+mixed   [  62% ] 20 VUs  18.7s/30s
+
+running (26.0s), 20/20 VUs, 2324 complete and 0 interrupted iterations
+mixed   [  66% ] 20 VUs  19.7s/30s
+
+running (27.0s), 20/20 VUs, 2463 complete and 0 interrupted iterations
+mixed   [  69% ] 20 VUs  20.7s/30s
+
+running (28.0s), 20/20 VUs, 2591 complete and 0 interrupted iterations
+mixed   [  72% ] 20 VUs  21.7s/30s
+
+running (29.0s), 20/20 VUs, 2722 complete and 0 interrupted iterations
+mixed   [  76% ] 20 VUs  22.7s/30s
+
+running (30.0s), 20/20 VUs, 2863 complete and 0 interrupted iterations
+mixed   [  79% ] 20 VUs  23.7s/30s
+
+running (31.0s), 20/20 VUs, 2983 complete and 0 interrupted iterations
+mixed   [  82% ] 20 VUs  24.7s/30s
+
+running (32.0s), 20/20 VUs, 3112 complete and 0 interrupted iterations
+mixed   [  86% ] 20 VUs  25.7s/30s
+
+running (33.0s), 20/20 VUs, 3242 complete and 0 interrupted iterations
+mixed   [  89% ] 20 VUs  26.7s/30s
+
+running (34.0s), 20/20 VUs, 3368 complete and 0 interrupted iterations
+mixed   [  92% ] 20 VUs  27.7s/30s
+
+running (35.0s), 20/20 VUs, 3500 complete and 0 interrupted iterations
+mixed   [  96% ] 20 VUs  28.7s/30s
+
+running (36.0s), 20/20 VUs, 3624 complete and 0 interrupted iterations
+mixed   [  99% ] 20 VUs  29.7s/30s
+
+running (37.0s), 00/20 VUs, 3679 complete and 0 interrupted iterations
+mixed ✓ [ 100% ] 20 VUs  30s
+time="2026-12-24T13:16:11+05:30" level=info msg="teardown: deleted 275 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:mixed}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:mixed,op:read}
+    ✓ 'p(95)<200' p(95)=26.53ms
+
+    http_req_duration{scenario:mixed,op:write}
+    ✓ 'p(95)<200' p(95)=57.12ms
+
+    http_req_duration{scenario:mixed}
+    ✓ 'p(95)<200' p(95)=30.08ms
+    ✓ 'p(99)<500' p(99)=130.92ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:mixed}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3759    101.645667/s
+    checks_succeeded...: 100.00% 3759 out of 3759
+    checks_failed......: 0.00%   0 out of 3759
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ list 200
+    ✓ create 201
+    ✓ patch 200
+    ✓ get 200
+    ✓ delete 204
+
+    HTTP
+    http_req_duration...............: avg=10ms     min=504.9µs med=3.16ms   max=984.68ms p(90)=12.12ms  p(95)=31.91ms  p(99)=156.31ms count=4336
+      { expected_response:true }....: avg=10ms     min=504.9µs med=3.16ms   max=984.68ms p(90)=12.12ms  p(95)=31.91ms  p(99)=156.31ms count=4336
+      { scenario:mixed,op:read }....: avg=7.27ms   min=509.8µs med=3.35ms   max=326.96ms p(90)=12.56ms  p(95)=26.53ms  p(99)=68.32ms  count=2926
+      { scenario:mixed,op:write }...: avg=20.59ms  min=779.3µs med=3.35ms   max=984.68ms p(90)=14.37ms  p(95)=57.12ms  p(99)=468.25ms count=753 
+      { scenario:mixed }............: avg=10ms     min=509.8µs med=3.35ms   max=984.68ms p(90)=13.14ms  p(95)=30.08ms  p(99)=130.92ms count=3679
+    http_req_failed.................: 0.00%  0 out of 4336
+      { scenario:mixed }............: 0.00%  0 out of 3679
+    http_reqs.......................: 4336   117.248101/s
+
+    EXECUTION
+    iteration_duration..............: avg=163.61ms min=3.19ms  med=162.45ms max=1.2s     p(90)=282.87ms p(95)=296.49ms p(99)=351.97ms count=3679
+    iterations......................: 3679   99.482418/s
+    vus.............................: 20     min=0         max=20
+    vus_max.........................: 20     min=20        max=20
+
+    NETWORK
+    data_received...................: 6.1 MB 165 kB/s
+    data_sent.......................: 1.7 MB 47 kB/s
+
+
+
+
+running (37.0s), 00/20 VUs, 3679 complete and 0 interrupted iterations
+mixed ✓ [ 100% ] 20 VUs  30s

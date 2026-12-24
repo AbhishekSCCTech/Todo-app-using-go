@@ -1,0 +1,256 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load-tests/k6/scenarios.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 55s max duration (incl. graceful stop):
+              * spike: Up to 100 looping VUs for 50s over 5 stages (gracefulRampDown: 5s, exec: mixedScenario, gracefulStop: 5s)
+
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+
+Run     [ 100% ] setup()
+spike   [   0% ]
+time="2026-12-24T13:16:18+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+
+running (07.0s), 005/100 VUs, 20 complete and 0 interrupted iterations
+spike   [   1% ] 005/100 VUs  00.6s/50.0s
+
+running (08.0s), 005/100 VUs, 50 complete and 0 interrupted iterations
+spike   [   3% ] 005/100 VUs  01.6s/50.0s
+
+running (09.0s), 005/100 VUs, 84 complete and 0 interrupted iterations
+spike   [   5% ] 005/100 VUs  02.6s/50.0s
+
+running (10.0s), 005/100 VUs, 115 complete and 0 interrupted iterations
+spike   [   7% ] 005/100 VUs  03.6s/50.0s
+
+running (11.0s), 005/100 VUs, 154 complete and 0 interrupted iterations
+spike   [   9% ] 005/100 VUs  04.6s/50.0s
+
+running (12.0s), 005/100 VUs, 184 complete and 0 interrupted iterations
+spike   [  11% ] 005/100 VUs  05.6s/50.0s
+
+running (13.0s), 005/100 VUs, 215 complete and 0 interrupted iterations
+spike   [  13% ] 005/100 VUs  06.6s/50.0s
+
+running (14.0s), 005/100 VUs, 244 complete and 0 interrupted iterations
+spike   [  15% ] 005/100 VUs  07.6s/50.0s
+
+running (15.0s), 005/100 VUs, 278 complete and 0 interrupted iterations
+spike   [  17% ] 005/100 VUs  08.6s/50.0s
+
+running (16.0s), 005/100 VUs, 314 complete and 0 interrupted iterations
+spike   [  19% ] 005/100 VUs  09.6s/50.0s
+
+running (17.0s), 015/100 VUs, 356 complete and 0 interrupted iterations
+spike   [  21% ] 015/100 VUs  10.6s/50.0s
+
+running (18.0s), 034/100 VUs, 509 complete and 0 interrupted iterations
+spike   [  23% ] 034/100 VUs  11.6s/50.0s
+
+running (19.0s), 053/100 VUs, 752 complete and 0 interrupted iterations
+spike   [  25% ] 053/100 VUs  12.6s/50.0s
+
+running (20.0s), 072/100 VUs, 1157 complete and 0 interrupted iterations
+spike   [  27% ] 072/100 VUs  13.6s/50.0s
+
+running (21.0s), 091/100 VUs, 1674 complete and 0 interrupted iterations
+spike   [  29% ] 091/100 VUs  14.6s/50.0s
+
+running (22.0s), 100/100 VUs, 2310 complete and 0 interrupted iterations
+spike   [  31% ] 100/100 VUs  15.6s/50.0s
+
+running (23.0s), 100/100 VUs, 2938 complete and 0 interrupted iterations
+spike   [  33% ] 100/100 VUs  16.6s/50.0s
+
+running (24.0s), 100/100 VUs, 3433 complete and 0 interrupted iterations
+spike   [  35% ] 100/100 VUs  17.6s/50.0s
+
+running (25.0s), 100/100 VUs, 4016 complete and 0 interrupted iterations
+spike   [  37% ] 100/100 VUs  18.6s/50.0s
+
+running (26.0s), 100/100 VUs, 4649 complete and 0 interrupted iterations
+spike   [  39% ] 100/100 VUs  19.6s/50.0s
+
+running (27.0s), 100/100 VUs, 5294 complete and 0 interrupted iterations
+spike   [  41% ] 100/100 VUs  20.6s/50.0s
+
+running (28.0s), 100/100 VUs, 5900 complete and 0 interrupted iterations
+spike   [  43% ] 100/100 VUs  21.6s/50.0s
+
+running (29.0s), 100/100 VUs, 6510 complete and 0 interrupted iterations
+spike   [  45% ] 100/100 VUs  22.6s/50.0s
+
+running (30.0s), 100/100 VUs, 7174 complete and 0 interrupted iterations
+spike   [  47% ] 100/100 VUs  23.6s/50.0s
+
+running (31.0s), 100/100 VUs, 7832 complete and 0 interrupted iterations
+spike   [  49% ] 100/100 VUs  24.6s/50.0s
+
+running (32.0s), 100/100 VUs, 8457 complete and 0 interrupted iterations
+spike   [  51% ] 100/100 VUs  25.6s/50.0s
+
+running (33.0s), 100/100 VUs, 9093 complete and 0 interrupted iterations
+spike   [  53% ] 100/100 VUs  26.6s/50.0s
+
+running (34.0s), 100/100 VUs, 9623 complete and 0 interrupted iterations
+spike   [  55% ] 100/100 VUs  27.6s/50.0s
+
+running (35.0s), 100/100 VUs, 10261 complete and 0 interrupted iterations
+spike   [  57% ] 100/100 VUs  28.6s/50.0s
+
+running (36.0s), 100/100 VUs, 10904 complete and 0 interrupted iterations
+spike   [  59% ] 100/100 VUs  29.6s/50.0s
+
+running (37.0s), 100/100 VUs, 11561 complete and 0 interrupted iterations
+spike   [  61% ] 100/100 VUs  30.6s/50.0s
+
+running (38.0s), 100/100 VUs, 12128 complete and 0 interrupted iterations
+spike   [  63% ] 100/100 VUs  31.6s/50.0s
+
+running (39.0s), 100/100 VUs, 12741 complete and 0 interrupted iterations
+spike   [  65% ] 100/100 VUs  32.6s/50.0s
+
+running (40.0s), 100/100 VUs, 13387 complete and 0 interrupted iterations
+spike   [  67% ] 100/100 VUs  33.6s/50.0s
+
+running (41.0s), 100/100 VUs, 14052 complete and 0 interrupted iterations
+spike   [  69% ] 100/100 VUs  34.6s/50.0s
+
+running (42.0s), 092/100 VUs, 14695 complete and 0 interrupted iterations
+spike   [  71% ] 092/100 VUs  35.6s/50.0s
+
+running (43.0s), 074/100 VUs, 15237 complete and 0 interrupted iterations
+spike   [  73% ] 074/100 VUs  36.6s/50.0s
+
+running (44.0s), 054/100 VUs, 15630 complete and 0 interrupted iterations
+spike   [  75% ] 054/100 VUs  37.6s/50.0s
+
+running (45.0s), 034/100 VUs, 15914 complete and 0 interrupted iterations
+spike   [  77% ] 034/100 VUs  38.6s/50.0s
+
+running (46.0s), 016/100 VUs, 16075 complete and 0 interrupted iterations
+spike   [  79% ] 016/100 VUs  39.6s/50.0s
+
+running (47.0s), 005/100 VUs, 16131 complete and 0 interrupted iterations
+spike   [  81% ] 005/100 VUs  40.6s/50.0s
+
+running (48.0s), 005/100 VUs, 16160 complete and 0 interrupted iterations
+spike   [  83% ] 005/100 VUs  41.6s/50.0s
+
+running (49.0s), 005/100 VUs, 16190 complete and 0 interrupted iterations
+spike   [  85% ] 005/100 VUs  42.6s/50.0s
+
+running (50.0s), 005/100 VUs, 16219 complete and 0 interrupted iterations
+spike   [  87% ] 005/100 VUs  43.6s/50.0s
+
+running (51.0s), 005/100 VUs, 16250 complete and 0 interrupted iterations
+spike   [  89% ] 005/100 VUs  44.6s/50.0s
+
+running (52.0s), 005/100 VUs, 16287 complete and 0 interrupted iterations
+spike   [  91% ] 005/100 VUs  45.6s/50.0s
+
+running (53.0s), 005/100 VUs, 16314 complete and 0 interrupted iterations
+spike   [  93% ] 005/100 VUs  46.6s/50.0s
+
+running (54.0s), 005/100 VUs, 16343 complete and 0 interrupted iterations
+spike   [  95% ] 005/100 VUs  47.6s/50.0s
+
+running (55.0s), 005/100 VUs, 16378 complete and 0 interrupted iterations
+spike   [  97% ] 005/100 VUs  48.6s/50.0s
+
+running (56.0s), 005/100 VUs, 16408 complete and 0 interrupted iterations
+spike   [  99% ] 005/100 VUs  49.6s/50.0s
+
+running (57.0s), 000/100 VUs, 16431 complete and 0 interrupted iterations
+spike ✓ [ 100% ] 000/100 VUs  50s
+time="2026-12-24T13:17:09+05:30" level=info msg="teardown: deleted 594 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:spike}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:spike,op:read}
+    ✓ 'p(95)<1500' p(95)=53.44ms
+
+    http_req_duration{scenario:spike,op:write}
+    ✓ 'p(95)<1500' p(95)=41.83ms
+
+    http_req_duration{scenario:spike}
+    ✓ 'p(95)<1500' p(95)=50.69ms
+    ✓ 'p(99)<3000' p(99)=98.49ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:spike}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 16511   286.625595/s
+    checks_succeeded...: 100.00% 16511 out of 16511
+    checks_failed......: 0.00%   0 out of 16511
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ get 200
+    ✓ list 200
+    ✓ create 201
+    ✓ patch 200
+    ✓ delete 204
+
+    HTTP
+    http_req_duration...............: avg=9.29ms   min=506.29µs med=2.1ms    max=249.54ms p(90)=22.78ms  p(95)=50.43ms  p(99)=105.47ms count=17407
+      { expected_response:true }....: avg=9.29ms   min=506.29µs med=2.1ms    max=249.54ms p(90)=22.78ms  p(95)=50.43ms  p(99)=105.47ms count=17407
+      { scenario:spike,op:read }....: avg=9.84ms   min=514.5µs  med=2.13ms   max=196.85ms p(90)=24.77ms  p(95)=53.44ms  p(99)=106.39ms count=13186
+      { scenario:spike,op:write }...: avg=7.63ms   min=510.1µs  med=1.72ms   max=127.26ms p(90)=20.06ms  p(95)=41.83ms  p(99)=78.44ms  count=3245 
+      { scenario:spike }............: avg=9.4ms    min=510.1µs  med=2.11ms   max=196.85ms p(90)=23.61ms  p(95)=50.69ms  p(99)=98.49ms  count=16431
+    http_req_failed.................: 0.00%  0 out of 17407
+      { scenario:spike }............: 0.00%  0 out of 16431
+    http_reqs.......................: 17407  302.179864/s
+
+    EXECUTION
+    iteration_duration..............: avg=160.43ms min=1.88ms   med=159.79ms max=477.35ms p(90)=280.34ms p(95)=294.74ms p(99)=329.1ms  count=16431
+    iterations......................: 16431  285.236821/s
+    vus.............................: 0      min=0          max=100
+    vus_max.........................: 100    min=100        max=100
+
+    NETWORK
+    data_received...................: 35 MB  600 kB/s
+    data_sent.......................: 7.0 MB 121 kB/s
+
+
+
+
+running (57.6s), 000/100 VUs, 16431 complete and 0 interrupted iterations
+spike ✓ [ 100% ] 000/100 VUs  50s

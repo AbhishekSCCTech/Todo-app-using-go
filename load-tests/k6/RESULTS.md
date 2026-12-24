@@ -93,6 +93,68 @@ Teardown deleted 1,236 todos.
    - Placement: k6 ran on the same 8 CPUs as the services. At 400 VUs part of the read latency is CPU contention with k6 itself.
    - Next step: re-run in the k3d deployment with real Valkey, where container CPU limits apply.
 
+## k3d / real Valkey
+
+Recorded 2026-12-24 by the tester in the final QA pass (`.ack/TEST-REPORTS/2026-12-24-R3.md`),
+against the k3d deployment built from HEAD `2d709b9`. That build includes the BUG-2-1
+fix: the SQLite pool is capped at 8 connections, with `synchronous=NORMAL`. I checked
+that the binaries imported into the node contain the fix. Numbers are copied from the
+k6 summaries. The raw data is in `results/k3d-<name>.json` / `.txt`, with `setup_data`
+(JWTs) removed.
+
+| Item | Value |
+|---|---|
+| Cluster | k3d `todo-platform` (1 server node) on Docker Desktop. The Docker VM has 8 CPUs and 2 GB RAM |
+| Pods | auth, todo: 1 replica each, limits `cpu 500m / memory 256Mi`. valkey `valkey/valkey:8-alpine`: limits `250m / 128Mi`, `--maxmemory 96mb --maxmemory-policy volatile-lru`, no persistence |
+| Storage | SQLite on PVCs (`local-path`), WAL, `synchronous=NORMAL`, `busy_timeout=5000`, pool max 8 |
+| Access | k6 v2.4.0 on the Windows host → k3d load balancer → NodePort (`localhost:8081` / `localhost:8082`) |
+| Config | ConfigMap `CACHE_TTL=5m`, `JWT_TTL=1h`, `LOG_LEVEL=info` (every request is logged) |
+
+| Scenario | VUs | Duration | Requests (scenario / total) | RPS | p50 | p95 | p99 | max | Errors | Checks | Thresholds |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| smoke | 2 | 20 s | 486 / 491 | 23.1 | 1.60 | 384.56 (bcrypt), non-bcrypt 3.21 | 402.86, non-bcrypt 4.28 | 483.6 | 0 / 491 (0.00%) | 850/850 | PASS (5/5) |
+| mixed 80/20 | 20 | 30 s | 3,679 / 4,336 | 117.2 | 3.36 | 30.09 | 130.93 | 984.7 | 0 (0.00%) | 3759/3759 | PASS (8/8) |
+| spike | 5 → 100 → 5 | 50 s | 16,431 / 17,407 | 302.2 | 2.12 | 50.69 | 98.49 | 196.9 | 0 (0.00%) | 16511/16511 | PASS (8/8) |
+| **stress, breakpoint** (`STRESS_MAX_VUS=400 THINK_MS=0`) | 0 → 100 → 200 → 400 | 60 s | 33,105 / 34,602 | 511.2 | 299.75 | 1,105.33 | 1,971.66 | 6,397.4 | **0 (0.00%)** | 33185/33185 | **PASS (8/8)** |
+
+| Scenario | read p95 | read p99 | write p95 | write p99 | write max |
+|---|---|---|---|---|---|
+| mixed (20 VUs) | 26.53 | 68.33 | 57.13 | 468.25 | 984.7 |
+| spike (100 VUs peak) | 53.44 | 106.39 | 41.84 | 78.45 | 127.3 |
+| stress breakpoint (400 VUs, no think time) | 1,110.99 | 1,981.32 | 1,086.91 | 1,900.51 | 5,412.6 |
+
+What these numbers show:
+
+1. **BUG-2-1 is fixed on the deployment.** The same 400-VU breakpoint that produced
+   396 HTTP 500s (`SQLITE_BUSY`) natively now has 0 failed requests. The todo pod log
+   for the run has 0 `SQLITE_BUSY` lines and 0 ERROR lines. Its statuses were
+   29,215 × 200, 2,683 × 201 and 2,683 × 204, plus 2 × 503 from `/readyz` (see point 4).
+   All 8 thresholds pass. The write p95 fell from 2,152 ms to 1,087 ms.
+2. **Throughput here is set by the CPU limit, not by SQLite.** The todo pod ran at its
+   500m limit (`kubectl top`: 501m) during the breakpoint. That is why the run did
+   511 req/s, against 2,240 req/s natively with 8 unrestricted cores. Latency at 400 VUs
+   is queueing behind half a CPU. Reads and writes are affected equally (p95 1.11 s and
+   1.09 s). Five Valkey calls hit the client timeout under this load, and each one failed
+   open to SQLite (WARN `valkey unavailable, falling back to SQLite`) with no error to
+   the client.
+3. **Normal and spike load are comfortable on real Valkey.** mixed: p95 30 ms. spike:
+   p95 51 ms, p99 98 ms, 0 errors. Both are higher than the native loopback numbers
+   because of the extra network hops (host → k3d LB → NodePort → pod), the 500m CPU
+   limit and per-request info logging. A second mixed run while sampling Valkey
+   `INFO stats` recorded 6,853 keyspace hits and 2,420 misses (74% hits), so the read
+   path really is served from Valkey. That second run: read p95 7.76 ms, write p95
+   6.70 ms, 0 failed in 4,470 requests. Valkey used 4.9 MB of its 96 MB.
+4. **Observation: readiness under saturation.** During the breakpoint, the kubelet
+   readiness probe (`timeoutSeconds: 1`) timed out twice in a row, and the todo log
+   shows `/readyz` → 503 at ~1 s. The pod stayed Ready because `failureThreshold` is 3.
+   If the overload had lasted longer, the pod could have been removed from the Service,
+   which turns overload into an outage. A longer probe timeout, or a readiness check that
+   does not queue behind the 8-connection pool, would avoid this. This is not an AC
+   failure.
+
+Teardown deleted 1,115 (breakpoint), 275 (mixed) and 594 (spike) todos. The test
+accounts remain.
+
 ## Thresholds used (see README.md for the rationale)
 
 | Class | Scenarios | p95 / p99 |
