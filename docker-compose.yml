@@ -12,8 +12,9 @@ x-jwt: &jwt
 services:
   valkey:
     image: valkey/valkey:8-alpine
-    # Pure cache: no RDB/AOF persistence.
-    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    # Pure cache: no RDB/AOF persistence. volatile-lru evicts only keys with a
+    # TTL, so the version/epoch keys (no TTL) are never evicted and reset.
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "volatile-lru"]
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 5s

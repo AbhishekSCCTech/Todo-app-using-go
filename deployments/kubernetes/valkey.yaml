@@ -28,7 +28,10 @@ spec:
         - name: valkey
           image: valkey/valkey:8-alpine
           imagePullPolicy: IfNotPresent
-          args: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+          # volatile-lru: evict only keys with a TTL (cached entries). The
+          # version/epoch keys have no TTL; evicting them would reset them and
+          # make stale cached entries readable again.
+          args: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "volatile-lru"]
           ports:
             - name: valkey
               containerPort: 6379
