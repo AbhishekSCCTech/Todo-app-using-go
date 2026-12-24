@@ -58,7 +58,7 @@ func Run(ctx context.Context, addr string, h http.Handler, log *slog.Logger) err
 ```
 
 ## Error body (every non-2xx)
-`{"error":{"code":"validation_failed","message":"title is required"}}`. Codes: `validation_failed` 400, `unauthorized` 401, `invalid_credentials` 401, `not_found` 404, `email_taken` 409, `internal_error` 500.
+`{"error":{"code":"validation_failed","message":"title is required"}}`. Codes: `validation_failed` 400 (also trailing data after the JSON body), `unauthorized` 401, `invalid_credentials` 401, `not_found` 404 (also unknown routes), `method_not_allowed` 405 (with `Allow` header), `email_taken` 409, `internal_error` 500.
 
 ## HTTP API
 All JSON. Times are RFC 3339 UTC strings. IDs are integers.

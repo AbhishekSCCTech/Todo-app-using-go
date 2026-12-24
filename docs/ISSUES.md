@@ -1,6 +1,6 @@
 # Issue register
 
-> **Limitation:** GitHub Issues was not used. The `gh` CLI was not installed or authenticated on the development machine, and the user chose a local register (decision D-015 in `.ack/DECISIONS.md`). Each issue maps 1:1 to an ack task in `.ack/BACKLOG.md`. Commits reference the task ID in their subject, e.g. `feat(auth): … (T-003)`. Issues are closed only after QA passes and the user approves at Gate 2.
+> **GitHub Issues is the system of record:** https://github.com/AbhishekSCCTech/Todo-app-using-go/issues (private repo, 8 milestones). This file mirrors it offline. Task issues #1–#9 match the GitHub numbers; bugs #B1–#B4 are GitHub #10–#13. (Initially local-only per D-015; moved to GitHub per D-021.) Each issue maps 1:1 to an ack task in `.ack/BACKLOG.md`. Commits reference the task ID in their subject, e.g. `feat(auth): … (T-003)`. Issues are closed only after QA passes and the user approves at Gate 2.
 
 | Issue | Task | Milestone | Title | Owner | Status | Commits |
 |---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Bugs found by QA are added below as `#B<n>` with a link to the test report.
 ## Bugs
 | Bug | Task | Owner | Title | Found in | Status |
 |---|---|---|---|---|---|
-| #B1 | T-003 | developer-1 | Register/login accept trailing data after the JSON body (AC-003) | .ack/TEST-REPORTS/2026-12-24-R1.md (BUG-1-1) | Open |
-| #B2 | T-004 | developer-2 | Create/PATCH accept trailing data after the JSON body (AC-009) | R1 (BUG-1-2) | Open |
-| #B3 | T-003 | developer-1 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-3) | Open |
-| #B4 | T-004 | developer-2 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-4) | Open |
+| #B1 (#10) | T-003 | developer-1 | Register/login accept trailing data after the JSON body (AC-003) | .ack/TEST-REPORTS/2026-12-24-R1.md (BUG-1-1) | Open |
+| #B2 (#11) | T-004 | developer-2 | Create/PATCH accept trailing data after the JSON body (AC-009) | R1 (BUG-1-2) | Open |
+| #B3 (#12) | T-003 | developer-1 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-3) | Open |
+| #B4 (#13) | T-004 | developer-2 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-4) | Open |
