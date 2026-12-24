@@ -33,7 +33,18 @@ docker build -f deployments/docker/auth.Dockerfile -t "todo-platform/auth:${TAG}
 docker build -f deployments/docker/todo.Dockerfile -t "todo-platform/todo:${TAG}" .
 
 echo ">> importing images into the cluster"
-k3d image import -c "$CLUSTER" "todo-platform/auth:${TAG}" "todo-platform/todo:${TAG}" valkey/valkey:8-alpine
+# Only the locally built images are imported. valkey/valkey is public and the
+# node pulls it itself: importing a pulled multi-platform image fails on Docker's
+# containerd image store ("content digest ... not found", only the host platform
+# is stored locally) and aborts the whole import.
+k3d image import -c "$CLUSTER" "todo-platform/auth:${TAG}" "todo-platform/todo:${TAG}"
+# k3d reports success even when the import into the node fails, so check.
+for img in auth todo; do
+  if ! docker exec "k3d-${CLUSTER}-server-0" crictl inspecti "docker.io/todo-platform/${img}:${TAG}" >/dev/null 2>&1; then
+    echo "image todo-platform/${img}:${TAG} is not in the cluster after import" >&2
+    exit 1
+  fi
+done
 
 # Remember whether this is an update, so a rebuilt image with the same tag is rolled out.
 existing=false
