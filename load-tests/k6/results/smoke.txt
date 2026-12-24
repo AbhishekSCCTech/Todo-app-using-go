@@ -1,0 +1,96 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1.0' rate=100.00%
+
+    http_req_duration{scenario:smoke,kind:api}
+    ✓ 'p(95)<200' p(95)=2.08ms
+    ✓ 'p(99)<500' p(99)=4.62ms
+
+    http_req_duration{scenario:smoke}
+    ✓ 'p(95)<1000' p(95)=67.92ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1508    72.141011/s
+    checks_succeeded...: 100.00% 1508 out of 1508
+    checks_failed......: 0.00%   0 out of 1508
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ auth healthz 200 ok
+    ✓ auth readyz 200 ready
+    ✓ auth readyz sqlite ok
+    ✓ todo healthz 200 ok
+    ✓ todo readyz 200 ready
+    ✓ todo readyz sqlite ok
+    ✓ register 201
+    ✓ register returns id+email, no password
+    ✓ duplicate register: status 409
+    ✓ duplicate register: error code email_taken
+    ✓ login 200
+    ✓ login token_type Bearer, expires_in > 0
+    ✓ validate 200 with same email
+    ✓ me 200 with same id
+    ✓ create 201
+    ✓ create returns Todo, trimmed title, not completed
+    ✓ list 200
+    ✓ list contains the new todo
+    ✓ get 200 same todo
+    ✓ patch 200
+    ✓ patch completed with completed_at
+    ✓ filtered list finds the completed todo
+    ✓ delete 204 empty body
+    ✓ get after delete: status 404
+    ✓ get after delete: error code not_found
+    ✓ register malformed JSON: status 400
+    ✓ register malformed JSON: error code validation_failed
+    ✓ register short password: status 400
+    ✓ register short password: error code validation_failed
+    ✓ login unknown user: status 401
+    ✓ login unknown user: error code invalid_credentials
+    ✓ list without token: status 401
+    ✓ list without token: error code unauthorized
+    ✓ list with garbage token: status 401
+    ✓ list with garbage token: error code unauthorized
+    ✓ me without token: status 401
+    ✓ me without token: error code unauthorized
+    ✓ create blank title: status 400
+    ✓ create blank title: error code validation_failed
+    ✓ create malformed JSON: status 400
+    ✓ create malformed JSON: error code validation_failed
+    ✓ list page=0: status 400
+    ✓ list page=0: error code validation_failed
+    ✓ get id=abc: status 400
+    ✓ get id=abc: error code validation_failed
+    ✓ get missing id: status 404
+    ✓ get missing id: error code not_found
+
+    HTTP
+    http_req_duration...............: avg=10.84ms  min=0s    med=528.69µs max=109.99ms p(90)=65.75ms p(95)=67.92ms p(99)=79.71ms count=869
+      { expected_response:true }....: avg=10.84ms  min=0s    med=528.69µs max=109.99ms p(90)=65.75ms p(95)=67.92ms p(99)=79.71ms count=869
+      { scenario:smoke,kind:api }...: avg=741.54µs min=0s    med=521.29µs max=49.27ms  p(90)=1.58ms  p(95)=2.08ms  p(99)=4.62ms  count=736
+      { scenario:smoke }............: avg=10.75ms  min=0s    med=528.69µs max=109.99ms p(90)=65.75ms p(95)=67.92ms p(99)=79.74ms count=864
+    http_req_failed.................: 0.00%  0 out of 869
+    http_reqs.......................: 869    41.571975/s
+
+    EXECUTION
+    iteration_duration..............: avg=1.29s    min=1.25s med=1.28s    max=1.4s     p(90)=1.31s   p(95)=1.36s   p(99)=1.4s    count=32 
+    iterations......................: 32     1.530844/s
+    vus.............................: 2      min=2        max=2
+    vus_max.........................: 2      min=2        max=2
+
+    NETWORK
+    data_received...................: 337 kB 16 kB/s
+    data_sent.......................: 245 kB 12 kB/s
+
+
+

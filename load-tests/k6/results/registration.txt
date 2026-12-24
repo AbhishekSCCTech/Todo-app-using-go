@@ -1,0 +1,53 @@
+time="2026-12-24T12:28:04+05:30" level=info msg="teardown: deleted 0 todos of 0 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:registration}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:registration}
+    ✓ 'p(95)<1000' p(95)=132.87ms
+    ✓ 'p(99)<2000' p(99)=158.1ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:registration}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 740     36.557084/s
+    checks_succeeded...: 100.00% 740 out of 740
+    checks_failed......: 0.00%   0 out of 740
+
+    ✓ register 201
+    ✓ register body has id+email
+    ✓ duplicate register: status 409
+    ✓ duplicate register: error code email_taken
+
+    HTTP
+    http_req_duration..............: avg=95.26ms  min=532.59µs med=91.44ms  max=189.21ms p(90)=123.71ms p(95)=132.86ms p(99)=158.08ms count=372
+      { expected_response:true }...: avg=95.26ms  min=532.59µs med=91.44ms  max=189.21ms p(90)=123.71ms p(95)=132.86ms p(99)=158.08ms count=372
+      { scenario:registration }....: avg=95.77ms  min=56.72ms  med=91.55ms  max=189.21ms p(90)=123.88ms p(95)=132.87ms p(99)=158.1ms  count=370
+    http_req_failed................: 0.00%  0 out of 372
+      { scenario:registration }....: 0.00%  0 out of 370
+    http_reqs......................: 372    18.377345/s
+
+    EXECUTION
+    iteration_duration.............: avg=260.94ms min=87.57ms  med=251.92ms max=585.32ms p(90)=382.2ms  p(95)=406.01ms p(99)=466.4ms  count=309
+    iterations.....................: 309    15.265052/s
+    vus............................: 4      min=4        max=4
+    vus_max........................: 4      min=4        max=4
+
+    NETWORK
+    data_received..................: 143 kB 7.1 kB/s
+    data_sent......................: 82 kB  4.0 kB/s
+
+
+

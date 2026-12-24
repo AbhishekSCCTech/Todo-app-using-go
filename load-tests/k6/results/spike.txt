@@ -1,0 +1,67 @@
+time="2026-12-24T12:31:08+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+time="2026-12-24T12:31:59+05:30" level=info msg="teardown: deleted 563 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:spike}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:spike,op:read}
+    ✓ 'p(95)<1500' p(95)=7.51ms
+
+    http_req_duration{scenario:spike,op:write}
+    ✓ 'p(95)<1500' p(95)=11.54ms
+
+    http_req_duration{scenario:spike}
+    ✓ 'p(95)<1500' p(95)=8.02ms
+    ✓ 'p(99)<3000' p(99)=81.48ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:spike}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 17020   314.664064/s
+    checks_succeeded...: 100.00% 17020 out of 17020
+    checks_failed......: 0.00%   0 out of 17020
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ list 200
+    ✓ get 200
+    ✓ patch 200
+    ✓ create 201
+    ✓ delete 204
+
+    HTTP
+    http_req_duration...............: avg=4.02ms   min=0s       med=1.03ms   max=797.69ms p(90)=2.81ms   p(95)=7.98ms   p(99)=73.92ms  count=17885
+      { expected_response:true }....: avg=4.02ms   min=0s       med=1.03ms   max=797.69ms p(90)=2.81ms   p(95)=7.98ms   p(99)=73.92ms  count=17885
+      { scenario:spike,op:read }....: avg=3.59ms   min=0s       med=597.45µs max=581.58ms p(90)=2.38ms   p(95)=7.51ms   p(99)=79.02ms  count=13536
+      { scenario:spike,op:write }...: avg=5.71ms   min=513.59µs med=1.55ms   max=797.69ms p(90)=4.41ms   p(95)=11.54ms  p(99)=103.89ms count=3404 
+      { scenario:spike }............: avg=4.02ms   min=0s       med=959.85µs max=797.69ms p(90)=2.84ms   p(95)=8.02ms   p(99)=81.48ms  count=16940
+    http_req_failed.................: 0.00%  0 out of 17885
+      { scenario:spike }............: 0.00%  0 out of 16940
+    http_reqs.......................: 17885  330.656098/s
+
+    EXECUTION
+    iteration_duration..............: avg=155.65ms min=1.04ms   med=154.71ms max=1.04s    p(90)=275.53ms p(95)=291.15ms p(99)=319.97ms count=16940
+    iterations......................: 16940  313.185032/s
+    vus.............................: 0      min=0          max=100
+    vus_max.........................: 100    min=100        max=100
+
+    NETWORK
+    data_received...................: 35 MB  647 kB/s
+    data_sent.......................: 7.2 MB 133 kB/s
+
+
+

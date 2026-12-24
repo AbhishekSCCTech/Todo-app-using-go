@@ -1,0 +1,579 @@
+{
+  "root_group": {
+    "groups": {
+      "setup": {
+        "path": "::setup",
+        "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+        "groups": {},
+        "checks": {
+          "register: status 201": {
+            "fails": 0,
+            "name": "register: status 201",
+            "path": "::setup::register: status 201",
+            "id": "40b45636524ff31b638019f68cb1a337",
+            "passes": 1
+          },
+          "login: status 200": {
+            "passes": 1,
+            "fails": 0,
+            "name": "login: status 200",
+            "path": "::setup::login: status 200",
+            "id": "638c85000baaeede3d6e857733f783df"
+          },
+          "login: has access_token": {
+            "path": "::setup::login: has access_token",
+            "id": "bd392d9d483b5a6ce3484630f8fc9328",
+            "passes": 1,
+            "fails": 0,
+            "name": "login: has access_token"
+          },
+          "login: token_type Bearer": {
+            "name": "login: token_type Bearer",
+            "path": "::setup::login: token_type Bearer",
+            "id": "72a2a2f390d453d63bf0e8addeddccbc",
+            "passes": 1,
+            "fails": 0
+          }
+        },
+        "name": "setup"
+      },
+      "health": {
+        "id": "612cc1c9a7c3d7996d1eb6414fb9c69d",
+        "groups": {},
+        "checks": {
+          "auth healthz 200 ok": {
+            "fails": 0,
+            "name": "auth healthz 200 ok",
+            "path": "::health::auth healthz 200 ok",
+            "id": "f222fc8924786f5b6032a183d075842c",
+            "passes": 32
+          },
+          "auth readyz 200 ready": {
+            "name": "auth readyz 200 ready",
+            "path": "::health::auth readyz 200 ready",
+            "id": "51e16fce134aef6c32b10fe277096567",
+            "passes": 32,
+            "fails": 0
+          },
+          "auth readyz sqlite ok": {
+            "name": "auth readyz sqlite ok",
+            "path": "::health::auth readyz sqlite ok",
+            "id": "34d8a87b33960e8616a67294dc3e87e8",
+            "passes": 32,
+            "fails": 0
+          },
+          "todo healthz 200 ok": {
+            "name": "todo healthz 200 ok",
+            "path": "::health::todo healthz 200 ok",
+            "id": "ceed43b17eb28e32472617a8d5c6bb2c",
+            "passes": 32,
+            "fails": 0
+          },
+          "todo readyz 200 ready": {
+            "name": "todo readyz 200 ready",
+            "path": "::health::todo readyz 200 ready",
+            "id": "0f438d520668cab21fdd1df92489d625",
+            "passes": 32,
+            "fails": 0
+          },
+          "todo readyz sqlite ok": {
+            "name": "todo readyz sqlite ok",
+            "path": "::health::todo readyz sqlite ok",
+            "id": "2a1d34570bf10a84d4ff26d364983a0e",
+            "passes": 32,
+            "fails": 0
+          }
+        },
+        "name": "health",
+        "path": "::health"
+      },
+      "auth: register, login, validate, me": {
+        "name": "auth: register, login, validate, me",
+        "path": "::auth: register, login, validate, me",
+        "id": "3457c3d6ab73855b3713372ac8b612f7",
+        "groups": {},
+        "checks": {
+          "register 201": {
+            "id": "7bd5ae4b2b8e793b62e6fe0de16be09c",
+            "passes": 32,
+            "fails": 0,
+            "name": "register 201",
+            "path": "::auth: register, login, validate, me::register 201"
+          },
+          "register returns id+email, no password": {
+            "fails": 0,
+            "name": "register returns id+email, no password",
+            "path": "::auth: register, login, validate, me::register returns id+email, no password",
+            "id": "75278e99a457f209da3c2c1a797f7504",
+            "passes": 32
+          },
+          "duplicate register: status 409": {
+            "name": "duplicate register: status 409",
+            "path": "::auth: register, login, validate, me::duplicate register: status 409",
+            "id": "830040e38fff9e5ed9142d5ecc024233",
+            "passes": 32,
+            "fails": 0
+          },
+          "duplicate register: error code email_taken": {
+            "path": "::auth: register, login, validate, me::duplicate register: error code email_taken",
+            "id": "e01d2596f6face3ac70424dba1cda28c",
+            "passes": 32,
+            "fails": 0,
+            "name": "duplicate register: error code email_taken"
+          },
+          "login 200": {
+            "name": "login 200",
+            "path": "::auth: register, login, validate, me::login 200",
+            "id": "f14ddaa7aa58e728b878fcea548c21f3",
+            "passes": 32,
+            "fails": 0
+          },
+          "login token_type Bearer, expires_in > 0": {
+            "name": "login token_type Bearer, expires_in > 0",
+            "path": "::auth: register, login, validate, me::login token_type Bearer, expires_in > 0",
+            "id": "feaa4f6548f5884913f715a76f8e8841",
+            "passes": 32,
+            "fails": 0
+          },
+          "validate 200 with same email": {
+            "name": "validate 200 with same email",
+            "path": "::auth: register, login, validate, me::validate 200 with same email",
+            "id": "cbaee0c12a64b5c41c19ff9c0f7d21d6",
+            "passes": 32,
+            "fails": 0
+          },
+          "me 200 with same id": {
+            "fails": 0,
+            "name": "me 200 with same id",
+            "path": "::auth: register, login, validate, me::me 200 with same id",
+            "id": "11fbb5620fab5f07b09934b90d2a90c8",
+            "passes": 32
+          }
+        }
+      },
+      "todo: create, list, get, patch, delete": {
+        "path": "::todo: create, list, get, patch, delete",
+        "id": "bb066377c9811b8fa229746d9c3a0344",
+        "groups": {},
+        "checks": {
+          "create 201": {
+            "name": "create 201",
+            "path": "::todo: create, list, get, patch, delete::create 201",
+            "id": "382ddf61050478e7cb1ae96c8f719119",
+            "passes": 32,
+            "fails": 0
+          },
+          "create returns Todo, trimmed title, not completed": {
+            "fails": 0,
+            "name": "create returns Todo, trimmed title, not completed",
+            "path": "::todo: create, list, get, patch, delete::create returns Todo, trimmed title, not completed",
+            "id": "59c7e426661dae5f96e506ac389d92d7",
+            "passes": 32
+          },
+          "list 200": {
+            "name": "list 200",
+            "path": "::todo: create, list, get, patch, delete::list 200",
+            "id": "482904fff45605f52542c40f7294e09a",
+            "passes": 32,
+            "fails": 0
+          },
+          "list contains the new todo": {
+            "id": "d2d2e116ff8dfa448b077b66693d2319",
+            "passes": 32,
+            "fails": 0,
+            "name": "list contains the new todo",
+            "path": "::todo: create, list, get, patch, delete::list contains the new todo"
+          },
+          "get 200 same todo": {
+            "name": "get 200 same todo",
+            "path": "::todo: create, list, get, patch, delete::get 200 same todo",
+            "id": "ca02122953b974f6be4baece0b98a67f",
+            "passes": 32,
+            "fails": 0
+          },
+          "patch 200": {
+            "name": "patch 200",
+            "path": "::todo: create, list, get, patch, delete::patch 200",
+            "id": "59e41626881122bab407a3f2d3dcf42c",
+            "passes": 32,
+            "fails": 0
+          },
+          "patch completed with completed_at": {
+            "passes": 32,
+            "fails": 0,
+            "name": "patch completed with completed_at",
+            "path": "::todo: create, list, get, patch, delete::patch completed with completed_at",
+            "id": "7425482f11048d7aea9800d0800ba666"
+          },
+          "filtered list finds the completed todo": {
+            "path": "::todo: create, list, get, patch, delete::filtered list finds the completed todo",
+            "id": "3cfe50a476ad3d0cc96207623b138d97",
+            "passes": 32,
+            "fails": 0,
+            "name": "filtered list finds the completed todo"
+          },
+          "delete 204 empty body": {
+            "name": "delete 204 empty body",
+            "path": "::todo: create, list, get, patch, delete::delete 204 empty body",
+            "id": "06382149eed0c023f5fcce4505d72b0b",
+            "passes": 32,
+            "fails": 0
+          },
+          "get after delete: status 404": {
+            "name": "get after delete: status 404",
+            "path": "::todo: create, list, get, patch, delete::get after delete: status 404",
+            "id": "5043156325b8e9808b3cb53a26f6362a",
+            "passes": 32,
+            "fails": 0
+          },
+          "get after delete: error code not_found": {
+            "name": "get after delete: error code not_found",
+            "path": "::todo: create, list, get, patch, delete::get after delete: error code not_found",
+            "id": "38c410252edd72cb3c49d43cd04bb289",
+            "passes": 32,
+            "fails": 0
+          }
+        },
+        "name": "todo: create, list, get, patch, delete"
+      },
+      "invalid requests (expected 4xx)": {
+        "path": "::invalid requests (expected 4xx)",
+        "id": "4f4c5b957341fe8a81bcdbb5cd572ade",
+        "groups": {},
+        "checks": {
+          "register malformed JSON: status 400": {
+            "name": "register malformed JSON: status 400",
+            "path": "::invalid requests (expected 4xx)::register malformed JSON: status 400",
+            "id": "a733a3fa55ba7472c13d328f5e653713",
+            "passes": 32,
+            "fails": 0
+          },
+          "register malformed JSON: error code validation_failed": {
+            "name": "register malformed JSON: error code validation_failed",
+            "path": "::invalid requests (expected 4xx)::register malformed JSON: error code validation_failed",
+            "id": "c9aafd18bccb2c7f3aa9bdd3bd1ef337",
+            "passes": 32,
+            "fails": 0
+          },
+          "register short password: status 400": {
+            "id": "5fe3a9535bfbfd686f096567b6af2010",
+            "passes": 32,
+            "fails": 0,
+            "name": "register short password: status 400",
+            "path": "::invalid requests (expected 4xx)::register short password: status 400"
+          },
+          "register short password: error code validation_failed": {
+            "name": "register short password: error code validation_failed",
+            "path": "::invalid requests (expected 4xx)::register short password: error code validation_failed",
+            "id": "f145fe7ef4272341a6d778dc8fa3899e",
+            "passes": 32,
+            "fails": 0
+          },
+          "login unknown user: status 401": {
+            "passes": 32,
+            "fails": 0,
+            "name": "login unknown user: status 401",
+            "path": "::invalid requests (expected 4xx)::login unknown user: status 401",
+            "id": "c17920da54419c3f31d7fea48d9111f3"
+          },
+          "login unknown user: error code invalid_credentials": {
+            "name": "login unknown user: error code invalid_credentials",
+            "path": "::invalid requests (expected 4xx)::login unknown user: error code invalid_credentials",
+            "id": "41e0f9207ffad291411bbe70e4ee43e4",
+            "passes": 32,
+            "fails": 0
+          },
+          "list without token: status 401": {
+            "id": "c8e45a588fafac863429072be5c14119",
+            "passes": 32,
+            "fails": 0,
+            "name": "list without token: status 401",
+            "path": "::invalid requests (expected 4xx)::list without token: status 401"
+          },
+          "list without token: error code unauthorized": {
+            "name": "list without token: error code unauthorized",
+            "path": "::invalid requests (expected 4xx)::list without token: error code unauthorized",
+            "id": "c487f25909123755b054397e9669ed58",
+            "passes": 32,
+            "fails": 0
+          },
+          "list with garbage token: status 401": {
+            "passes": 32,
+            "fails": 0,
+            "name": "list with garbage token: status 401",
+            "path": "::invalid requests (expected 4xx)::list with garbage token: status 401",
+            "id": "e38a2104289a1f81d5faf5cf3d6e9260"
+          },
+          "list with garbage token: error code unauthorized": {
+            "passes": 32,
+            "fails": 0,
+            "name": "list with garbage token: error code unauthorized",
+            "path": "::invalid requests (expected 4xx)::list with garbage token: error code unauthorized",
+            "id": "9529d88eab08a0193e95bfee5b589e5c"
+          },
+          "me without token: status 401": {
+            "name": "me without token: status 401",
+            "path": "::invalid requests (expected 4xx)::me without token: status 401",
+            "id": "57906349670b9d97f2c492c4267fc80c",
+            "passes": 32,
+            "fails": 0
+          },
+          "me without token: error code unauthorized": {
+            "fails": 0,
+            "name": "me without token: error code unauthorized",
+            "path": "::invalid requests (expected 4xx)::me without token: error code unauthorized",
+            "id": "c0165c200c93d9398522b2adeb6b02e2",
+            "passes": 32
+          },
+          "create blank title: status 400": {
+            "passes": 32,
+            "fails": 0,
+            "name": "create blank title: status 400",
+            "path": "::invalid requests (expected 4xx)::create blank title: status 400",
+            "id": "b7174de92b7cfadff62952306a8baa72"
+          },
+          "create blank title: error code validation_failed": {
+            "name": "create blank title: error code validation_failed",
+            "path": "::invalid requests (expected 4xx)::create blank title: error code validation_failed",
+            "id": "96de6849349e0b1ac67602f20ac3e505",
+            "passes": 32,
+            "fails": 0
+          },
+          "create malformed JSON: status 400": {
+            "id": "24454f10272611ccf918746246688e72",
+            "passes": 32,
+            "fails": 0,
+            "name": "create malformed JSON: status 400",
+            "path": "::invalid requests (expected 4xx)::create malformed JSON: status 400"
+          },
+          "create malformed JSON: error code validation_failed": {
+            "path": "::invalid requests (expected 4xx)::create malformed JSON: error code validation_failed",
+            "id": "22808f25fe3d373be827b23491235f3a",
+            "passes": 32,
+            "fails": 0,
+            "name": "create malformed JSON: error code validation_failed"
+          },
+          "list page=0: status 400": {
+            "id": "da49e1ccc903cbdad9c982e81fd045e0",
+            "passes": 32,
+            "fails": 0,
+            "name": "list page=0: status 400",
+            "path": "::invalid requests (expected 4xx)::list page=0: status 400"
+          },
+          "list page=0: error code validation_failed": {
+            "name": "list page=0: error code validation_failed",
+            "path": "::invalid requests (expected 4xx)::list page=0: error code validation_failed",
+            "id": "61ad5f50f06600a022a360b8c7462479",
+            "passes": 32,
+            "fails": 0
+          },
+          "get id=abc: status 400": {
+            "name": "get id=abc: status 400",
+            "path": "::invalid requests (expected 4xx)::get id=abc: status 400",
+            "id": "a4814df91d263a5788736d9ca6e03b05",
+            "passes": 32,
+            "fails": 0
+          },
+          "get id=abc: error code validation_failed": {
+            "fails": 0,
+            "name": "get id=abc: error code validation_failed",
+            "path": "::invalid requests (expected 4xx)::get id=abc: error code validation_failed",
+            "id": "a8ded1a38c610721be51a454b42e4fe2",
+            "passes": 32
+          },
+          "get missing id: status 404": {
+            "name": "get missing id: status 404",
+            "path": "::invalid requests (expected 4xx)::get missing id: status 404",
+            "id": "acccc3fe9cad45abf08adfad3d429f20",
+            "passes": 32,
+            "fails": 0
+          },
+          "get missing id: error code not_found": {
+            "name": "get missing id: error code not_found",
+            "path": "::invalid requests (expected 4xx)::get missing id: error code not_found",
+            "id": "2cfcc3778cea831ca11bdbf7a043f80c",
+            "passes": 32,
+            "fails": 0
+          }
+        },
+        "name": "invalid requests (expected 4xx)"
+      }
+    },
+    "checks": {},
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "metrics": {
+    "http_req_duration": {
+      "p(95)": 67.9224,
+      "p(99)": 79.71778799999997,
+      "count": 869,
+      "avg": 10.840844188722683,
+      "min": 0,
+      "med": 0.5287,
+      "max": 109.9996,
+      "p(90)": 65.75348000000001
+    },
+    "group_duration": {
+      "p(95)": 210.864195,
+      "p(99)": 270.0714500000002,
+      "count": 128,
+      "avg": 73.70369609374998,
+      "min": 1.0402,
+      "med": 60.58045,
+      "max": 306.3294,
+      "p(90)": 205.51613
+    },
+    "http_reqs": {
+      "count": 869,
+      "rate": 41.57197540999954
+    },
+    "http_req_duration{scenario:smoke,kind:api}": {
+      "p(95)": 2.089725,
+      "p(99)": 4.627654999999999,
+      "count": 736,
+      "avg": 0.7415455163043474,
+      "min": 0,
+      "med": 0.5213,
+      "max": 49.2768,
+      "p(90)": 1.58,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "iterations": {
+      "count": 32,
+      "rate": 1.5308437435212718
+    },
+    "http_req_duration{expected_response:true}": {
+      "min": 0,
+      "med": 0.5287,
+      "max": 109.9996,
+      "p(90)": 65.75348000000001,
+      "p(95)": 67.9224,
+      "p(99)": 79.71778799999997,
+      "count": 869,
+      "avg": 10.840844188722683
+    },
+    "http_req_tls_handshaking": {
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 869,
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "vus_max": {
+      "max": 2,
+      "value": 2,
+      "min": 2
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 869,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_receiving": {
+      "max": 8.2085,
+      "p(90)": 0.5218600000000001,
+      "p(95)": 0.64652,
+      "p(99)": 3.464599999999998,
+      "count": 869,
+      "avg": 0.15577088607594938,
+      "min": 0,
+      "med": 0
+    },
+    "http_req_waiting": {
+      "count": 869,
+      "avg": 10.670496432681254,
+      "min": 0,
+      "med": 0.5256,
+      "max": 109.9996,
+      "p(90)": 64.97218000000001,
+      "p(95)": 67.20294,
+      "p(99)": 79.71778799999997
+    },
+    "checks": {
+      "passes": 1508,
+      "fails": 0,
+      "thresholds": {
+        "rate==1.0": false
+      },
+      "value": 1
+    },
+    "http_req_duration{scenario:smoke}": {
+      "p(95)": 67.9264,
+      "p(99)": 79.74258300000001,
+      "count": 864,
+      "avg": 10.759018171296308,
+      "min": 0,
+      "med": 0.5287,
+      "max": 109.9996,
+      "p(90)": 65.75743,
+      "thresholds": {
+        "p(95)<1000": false
+      }
+    },
+    "vus": {
+      "max": 2,
+      "value": 2,
+      "min": 2
+    },
+    "http_req_connecting": {
+      "avg": 0.004294246260069045,
+      "min": 0,
+      "med": 0,
+      "max": 3.0785,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 869
+    },
+    "http_req_sending": {
+      "min": 0,
+      "med": 0,
+      "max": 0.6555,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5333199999999998,
+      "count": 869,
+      "avg": 0.014576869965477562
+    },
+    "iteration_duration": {
+      "count": 32,
+      "avg": 1295.9059531249998,
+      "min": 1258.4251,
+      "med": 1285.89655,
+      "max": 1406.0182,
+      "p(90)": 1313.8848799999998,
+      "p(95)": 1365.46779,
+      "p(99)": 1400.249875
+    },
+    "data_received": {
+      "count": 336466,
+      "rate": 16096.152218988384
+    },
+    "http_req_blocked": {
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 869,
+      "avg": 0.01979505178365938,
+      "min": 0,
+      "med": 0,
+      "max": 13.4277
+    },
+    "data_sent": {
+      "count": 244542,
+      "rate": 11698.61221025559
+    }
+  },
+  "setup_data": "<removed: contained test-user JWTs>"
+}

@@ -1,0 +1,899 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {
+      "setup": {
+        "checks": {
+          "register: status 201": {
+            "id": "40b45636524ff31b638019f68cb1a337",
+            "passes": 20,
+            "fails": 0,
+            "name": "register: status 201",
+            "path": "::setup::register: status 201"
+          },
+          "login: status 200": {
+            "path": "::setup::login: status 200",
+            "id": "638c85000baaeede3d6e857733f783df",
+            "passes": 20,
+            "fails": 0,
+            "name": "login: status 200"
+          },
+          "login: has access_token": {
+            "name": "login: has access_token",
+            "path": "::setup::login: has access_token",
+            "id": "bd392d9d483b5a6ce3484630f8fc9328",
+            "passes": 20,
+            "fails": 0
+          },
+          "login: token_type Bearer": {
+            "name": "login: token_type Bearer",
+            "path": "::setup::login: token_type Bearer",
+            "id": "72a2a2f390d453d63bf0e8addeddccbc",
+            "passes": 20,
+            "fails": 0
+          }
+        },
+        "name": "setup",
+        "path": "::setup",
+        "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+        "groups": {}
+      }
+    },
+    "checks": {
+      "healthz 200 ok": {
+        "name": "healthz 200 ok",
+        "path": "::healthz 200 ok",
+        "id": "3a1165dd8547cf32733e54d22e2ea79a",
+        "passes": 2696,
+        "fails": 0
+      },
+      "readyz 200 ready": {
+        "passes": 2696,
+        "fails": 0,
+        "name": "readyz 200 ready",
+        "path": "::readyz 200 ready",
+        "id": "3361d6ec5b206d4da5881ce115b5c6c0"
+      },
+      "register 201": {
+        "name": "register 201",
+        "path": "::register 201",
+        "id": "f3983653792ba8ee84882263c7d416b3",
+        "passes": 295,
+        "fails": 0
+      },
+      "register body has id+email": {
+        "name": "register body has id+email",
+        "path": "::register body has id+email",
+        "id": "fdf5b1eb10d30a4ad57129eb40427f72",
+        "passes": 295,
+        "fails": 0
+      },
+      "duplicate register: status 409": {
+        "passes": 57,
+        "fails": 0,
+        "name": "duplicate register: status 409",
+        "path": "::duplicate register: status 409",
+        "id": "eea2e0430bae4e26f76b1b74d5617e84"
+      },
+      "duplicate register: error code email_taken": {
+        "name": "duplicate register: error code email_taken",
+        "path": "::duplicate register: error code email_taken",
+        "id": "02a0db2ccf7ce7159981e7c06f1b3856",
+        "passes": 57,
+        "fails": 0
+      },
+      "login 200": {
+        "passes": 385,
+        "fails": 0,
+        "name": "login 200",
+        "path": "::login 200",
+        "id": "48b06dc5cde7f6ebb606ad7da726a2a5"
+      },
+      "login returns Bearer token": {
+        "fails": 0,
+        "name": "login returns Bearer token",
+        "path": "::login returns Bearer token",
+        "id": "fc3f170e614ef52e38f412e0bde84e4d",
+        "passes": 385
+      },
+      "validate 200 same email": {
+        "name": "validate 200 same email",
+        "path": "::validate 200 same email",
+        "id": "fcd55997444aeb88ddd4e520eb0841ef",
+        "passes": 1155,
+        "fails": 0
+      },
+      "me 200": {
+        "name": "me 200",
+        "path": "::me 200",
+        "id": "30e7556edf82eff0e3762598c402eb40",
+        "passes": 385,
+        "fails": 0
+      },
+      "create 201 Todo": {
+        "fails": 0,
+        "name": "create 201 Todo",
+        "path": "::create 201 Todo",
+        "id": "f526fac74226ef296ef327c24bc14d3d",
+        "passes": 1714
+      },
+      "get 200": {
+        "path": "::get 200",
+        "id": "2c445af86d719d43e970db9ef11acf1c",
+        "passes": 18835,
+        "fails": 0,
+        "name": "get 200"
+      },
+      "list 200 page": {
+        "id": "764297fdbb070bbf7cac886dc202e8a8",
+        "passes": 1714,
+        "fails": 0,
+        "name": "list 200 page",
+        "path": "::list 200 page"
+      },
+      "patch title 200": {
+        "id": "5dc9fc51492e7ca33b74bf8d8e10fa7e",
+        "passes": 1714,
+        "fails": 0,
+        "name": "patch title 200",
+        "path": "::patch title 200"
+      },
+      "patch complete 200": {
+        "id": "ea445e835d3b924435246181e4d85d63",
+        "passes": 1714,
+        "fails": 0,
+        "name": "patch complete 200",
+        "path": "::patch complete 200"
+      },
+      "delete 204": {
+        "name": "delete 204",
+        "path": "::delete 204",
+        "id": "64a47c6a524c056844e665ff7d06a25c",
+        "passes": 5444,
+        "fails": 0
+      },
+      "get after delete: status 404": {
+        "name": "get after delete: status 404",
+        "path": "::get after delete: status 404",
+        "id": "ca4a6a198b74dd95686ea5c497c6d2ec",
+        "passes": 1714,
+        "fails": 0
+      },
+      "get after delete: error code not_found": {
+        "passes": 1714,
+        "fails": 0,
+        "name": "get after delete: error code not_found",
+        "path": "::get after delete: error code not_found",
+        "id": "b8ca36ba54948eb874a399f4699aa8be"
+      },
+      "list 200": {
+        "passes": 40200,
+        "fails": 0,
+        "name": "list 200",
+        "path": "::list 200",
+        "id": "bb957fc3b3b94304050fa1ff782f2f89"
+      },
+      "patch 200": {
+        "passes": 5718,
+        "fails": 0,
+        "name": "patch 200",
+        "path": "::patch 200",
+        "id": "b31e13e0ff9994a99dce270aec12b71c"
+      },
+      "create 201": {
+        "name": "create 201",
+        "path": "::create 201",
+        "id": "156654209db568811cc0f7da2d599478",
+        "passes": 4766,
+        "fails": 0
+      },
+      "register malformed JSON: status 400": {
+        "name": "register malformed JSON: status 400",
+        "path": "::register malformed JSON: status 400",
+        "id": "57387812889e56f5a6d757a0776d1fda",
+        "passes": 400,
+        "fails": 0
+      },
+      "register malformed JSON: error code validation_failed": {
+        "passes": 400,
+        "fails": 0,
+        "name": "register malformed JSON: error code validation_failed",
+        "path": "::register malformed JSON: error code validation_failed",
+        "id": "63e6b9934680b6f1c5767f9d2fc103bb"
+      },
+      "register invalid email: status 400": {
+        "name": "register invalid email: status 400",
+        "path": "::register invalid email: status 400",
+        "id": "f3925a483c29509f96970f69842468cd",
+        "passes": 400,
+        "fails": 0
+      },
+      "register invalid email: error code validation_failed": {
+        "name": "register invalid email: error code validation_failed",
+        "path": "::register invalid email: error code validation_failed",
+        "id": "dc5e7677bdad770795f272caa4229fe6",
+        "passes": 400,
+        "fails": 0
+      },
+      "register short password: status 400": {
+        "name": "register short password: status 400",
+        "path": "::register short password: status 400",
+        "id": "31a67b0ed78628e6be343ab8b0aef7db",
+        "passes": 400,
+        "fails": 0
+      },
+      "register short password: error code validation_failed": {
+        "name": "register short password: error code validation_failed",
+        "path": "::register short password: error code validation_failed",
+        "id": "b8f82de352fa91ab08b0cefdb11ac17c",
+        "passes": 400,
+        "fails": 0
+      },
+      "login unknown user: status 401": {
+        "name": "login unknown user: status 401",
+        "path": "::login unknown user: status 401",
+        "id": "ce8f3ce4545122465f2a40312f0fe32b",
+        "passes": 400,
+        "fails": 0
+      },
+      "login unknown user: error code invalid_credentials": {
+        "fails": 0,
+        "name": "login unknown user: error code invalid_credentials",
+        "path": "::login unknown user: error code invalid_credentials",
+        "id": "6fc64cbf8dc7d89bab33ac44d023a897",
+        "passes": 400
+      },
+      "list without token: status 401": {
+        "name": "list without token: status 401",
+        "path": "::list without token: status 401",
+        "id": "baddbaa0550faa0df5f8468752c402d1",
+        "passes": 400,
+        "fails": 0
+      },
+      "list without token: error code unauthorized": {
+        "name": "list without token: error code unauthorized",
+        "path": "::list without token: error code unauthorized",
+        "id": "30173ecc905c53ca0f91a67e8b9ec234",
+        "passes": 400,
+        "fails": 0
+      },
+      "list with bad token: status 401": {
+        "fails": 0,
+        "name": "list with bad token: status 401",
+        "path": "::list with bad token: status 401",
+        "id": "25ed127a03d8a8ee347f4eef7ec0ef19",
+        "passes": 400
+      },
+      "list with bad token: error code unauthorized": {
+        "name": "list with bad token: error code unauthorized",
+        "path": "::list with bad token: error code unauthorized",
+        "id": "9ca5a31d651f01523a2d60da3d3b260f",
+        "passes": 400,
+        "fails": 0
+      },
+      "validate without token: status 401": {
+        "fails": 0,
+        "name": "validate without token: status 401",
+        "path": "::validate without token: status 401",
+        "id": "64791256f2b712000749a18543670b90",
+        "passes": 400
+      },
+      "validate without token: error code unauthorized": {
+        "path": "::validate without token: error code unauthorized",
+        "id": "ac5f8d3c3cd50d81ac4ffceab368b054",
+        "passes": 400,
+        "fails": 0,
+        "name": "validate without token: error code unauthorized"
+      },
+      "create empty title: status 400": {
+        "passes": 400,
+        "fails": 0,
+        "name": "create empty title: status 400",
+        "path": "::create empty title: status 400",
+        "id": "7a20d82369748627e3f2acfc1437b597"
+      },
+      "create empty title: error code validation_failed": {
+        "fails": 0,
+        "name": "create empty title: error code validation_failed",
+        "path": "::create empty title: error code validation_failed",
+        "id": "68bb5e2abe230fb6aadbdf521682d536",
+        "passes": 400
+      },
+      "create 201-char title: status 400": {
+        "name": "create 201-char title: status 400",
+        "path": "::create 201-char title: status 400",
+        "id": "2227037855fcc48f47970c257c8a109b",
+        "passes": 400,
+        "fails": 0
+      },
+      "create 201-char title: error code validation_failed": {
+        "name": "create 201-char title: error code validation_failed",
+        "path": "::create 201-char title: error code validation_failed",
+        "id": "cabb72fe39e653cf5ca3691b735c0335",
+        "passes": 400,
+        "fails": 0
+      },
+      "create malformed JSON: status 400": {
+        "name": "create malformed JSON: status 400",
+        "path": "::create malformed JSON: status 400",
+        "id": "1ade06ddc381c6f93d6963f8fc1cd42a",
+        "passes": 400,
+        "fails": 0
+      },
+      "create malformed JSON: error code validation_failed": {
+        "name": "create malformed JSON: error code validation_failed",
+        "path": "::create malformed JSON: error code validation_failed",
+        "id": "f05c56b432ce68c2890edf93a4b0337b",
+        "passes": 400,
+        "fails": 0
+      },
+      "patch empty body: status 400": {
+        "name": "patch empty body: status 400",
+        "path": "::patch empty body: status 400",
+        "id": "4f0cae9d6b5a7d77c5912476da2ae32b",
+        "passes": 400,
+        "fails": 0
+      },
+      "patch empty body: error code validation_failed": {
+        "path": "::patch empty body: error code validation_failed",
+        "id": "e604b6297eed5cc0658d657f07389980",
+        "passes": 400,
+        "fails": 0,
+        "name": "patch empty body: error code validation_failed"
+      },
+      "list invalid query: status 400": {
+        "name": "list invalid query: status 400",
+        "path": "::list invalid query: status 400",
+        "id": "da87d9a3dce5f241c2d36cdeb5bbe4d5",
+        "passes": 400,
+        "fails": 0
+      },
+      "list invalid query: error code validation_failed": {
+        "fails": 0,
+        "name": "list invalid query: error code validation_failed",
+        "path": "::list invalid query: error code validation_failed",
+        "id": "5de22670e27bec3879da9e3d71d814c1",
+        "passes": 400
+      },
+      "get non-numeric id: status 400": {
+        "name": "get non-numeric id: status 400",
+        "path": "::get non-numeric id: status 400",
+        "id": "af77f7e7a7cd420bc00c1ba34a8659ac",
+        "passes": 400,
+        "fails": 0
+      },
+      "get non-numeric id: error code validation_failed": {
+        "name": "get non-numeric id: error code validation_failed",
+        "path": "::get non-numeric id: error code validation_failed",
+        "id": "a38086e57cc45a8b21950dcca13a20d9",
+        "passes": 400,
+        "fails": 0
+      },
+      "get missing id: status 404": {
+        "passes": 400,
+        "fails": 0,
+        "name": "get missing id: status 404",
+        "path": "::get missing id: status 404",
+        "id": "4d659648eaf18116f5b6b75f2f32d8ea"
+      },
+      "get missing id: error code not_found": {
+        "id": "80472209dc980f78008133cc9600ad31",
+        "passes": 400,
+        "fails": 0,
+        "name": "get missing id: error code not_found",
+        "path": "::get missing id: error code not_found"
+      }
+    }
+  },
+  "metrics": {
+    "checks": {
+      "passes": 104933,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_duration{scenario:sustained,op:write}": {
+      "p(95)": 5.767229999999999,
+      "p(99)": 41.15101300000001,
+      "count": 1478,
+      "avg": 3.6850094722598086,
+      "min": 1.0361,
+      "med": 2.65755,
+      "max": 108.3106,
+      "p(90)": 4.391629999999999,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "http_req_duration{scenario:health}": {
+      "max": 20.5281,
+      "p(90)": 1.0805400000000003,
+      "p(95)": 1.199015,
+      "p(99)": 1.6798090000000014,
+      "count": 5392,
+      "avg": 0.551501075667655,
+      "min": 0,
+      "med": 0.55475,
+      "thresholds": {
+        "p(95)<50": false,
+        "p(99)<100": false
+      }
+    },
+    "http_req_failed{scenario:sustained}": {
+      "passes": 0,
+      "fails": 7353,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_reqs": {
+      "count": 98420,
+      "rate": 311.3337425390756
+    },
+    "http_req_failed{scenario:registration}": {
+      "passes": 0,
+      "fails": 352,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "data_received": {
+      "count": 183243874,
+      "rate": 579658.6170471328
+    },
+    "http_req_failed{scenario:stress}": {
+      "passes": 0,
+      "fails": 43301,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_failed{scenario:mixed}": {
+      "passes": 0,
+      "fails": 3921,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "checks{scenario:auth}": {
+      "passes": 2310,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "vus_max": {
+      "value": 200,
+      "min": 200,
+      "max": 200
+    },
+    "http_req_duration{scenario:crud}": {
+      "p(95)": 13.219724999999997,
+      "p(99)": 44.778996000000426,
+      "count": 11998,
+      "avg": 3.876276321053514,
+      "min": 0,
+      "med": 1.63435,
+      "max": 577.4036,
+      "p(90)": 5.369670000000005,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "http_req_duration{scenario:mixed,op:read}": {
+      "avg": 2.3301859637980358,
+      "min": 0,
+      "med": 2.1466,
+      "max": 28.182,
+      "p(90)": 3.0519800000000004,
+      "p(95)": 3.318519999999999,
+      "p(99)": 12.316499999999998,
+      "count": 3149,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "checks{scenario:stress}": {
+      "passes": 43301,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_duration{scenario:spike,op:write}": {
+      "avg": 5.704203627248594,
+      "min": 0.5354,
+      "med": 2.7023,
+      "max": 197.2628,
+      "p(90)": 7.7321,
+      "p(95)": 20.8461,
+      "p(99)": 71.67427999999987,
+      "count": 3391,
+      "thresholds": {
+        "p(95)<1500": false
+      }
+    },
+    "http_req_duration{scenario:sustained,op:read}": {
+      "max": 128.5224,
+      "p(90)": 2.9861400000000007,
+      "p(95)": 3.360490000000001,
+      "p(99)": 27.77993200000006,
+      "count": 5875,
+      "avg": 2.468923165957445,
+      "min": 0,
+      "med": 1.6383,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "http_req_duration{scenario:auth}": {
+      "max": 161.5895,
+      "p(90)": 95.54304,
+      "p(95)": 109.30725999999999,
+      "p(99)": 133.610908,
+      "count": 1925,
+      "avg": 20.063399428571415,
+      "min": 0,
+      "med": 0.523,
+      "thresholds": {
+        "p(95)<1000": false,
+        "p(99)<2000": false
+      }
+    },
+    "vus": {
+      "max": 200,
+      "value": 0,
+      "min": 0
+    },
+    "checks{scenario:invalid}": {
+      "passes": 11200,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_failed{scenario:invalid}": {
+      "passes": 0,
+      "fails": 5600,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_duration{scenario:registration}": {
+      "p(95)": 139.65492499999996,
+      "p(99)": 200.8137460000002,
+      "count": 352,
+      "avg": 98.33415397727263,
+      "min": 71.5048,
+      "med": 90.17835,
+      "max": 362.5745,
+      "p(90)": 127.63776000000007,
+      "thresholds": {
+        "p(95)<1000": false,
+        "p(99)<2000": false
+      }
+    },
+    "http_req_failed{scenario:spike}": {
+      "passes": 0,
+      "fails": 16960,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_duration{scenario:stress}": {
+      "p(90)": 2.1732,
+      "p(95)": 9.1408,
+      "p(99)": 40.6801,
+      "count": 43301,
+      "avg": 2.490251232073166,
+      "min": 0,
+      "med": 0.6148,
+      "max": 274.8865,
+      "thresholds": {
+        "p(95)<1500": false,
+        "p(99)<3000": false
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "p(90)": 3.4578,
+      "p(95)": 11.427719999999972,
+      "p(99)": 89.86837099999995,
+      "count": 98420,
+      "avg": 3.9154543761430673,
+      "min": 0,
+      "med": 1.0576,
+      "max": 577.4036
+    },
+    "http_req_duration": {
+      "p(99)": 89.86837099999995,
+      "count": 98420,
+      "avg": 3.9154543761430673,
+      "min": 0,
+      "med": 1.0576,
+      "max": 577.4036,
+      "p(90)": 3.4578,
+      "p(95)": 11.427719999999972
+    },
+    "http_req_duration{scenario:stress,op:read}": {
+      "max": 274.8865,
+      "p(90)": 1.60033,
+      "p(95)": 9.058130000000002,
+      "p(99)": 39.89599300000043,
+      "count": 34728,
+      "avg": 2.3067722270214452,
+      "min": 0,
+      "med": 0.5364,
+      "thresholds": {
+        "p(95)<1500": false
+      }
+    },
+    "checks{scenario:health}": {
+      "passes": 5392,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "checks{scenario:mixed}": {
+      "passes": 3921,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_failed{scenario:health}": {
+      "passes": 0,
+      "fails": 5392,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_sending": {
+      "count": 98420,
+      "avg": 0.007730227596017083,
+      "min": 0,
+      "med": 0,
+      "max": 13.1388,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5185809999999997
+    },
+    "checks{scenario:crud}": {
+      "passes": 13712,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_failed{scenario:crud}": {
+      "passes": 0,
+      "fails": 11998,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_waiting": {
+      "max": 577.4036,
+      "p(90)": 3.335320000000001,
+      "p(95)": 11.307119999999927,
+      "p(99)": 89.123991,
+      "count": 98420,
+      "avg": 3.8321720849420853,
+      "min": 0,
+      "med": 1.0515
+    },
+    "http_req_duration{scenario:mixed,op:write}": {
+      "p(90)": 4.3503799999999995,
+      "p(95)": 4.868089999999996,
+      "p(99)": 10.319749999999955,
+      "count": 772,
+      "avg": 3.368174352331602,
+      "min": 1.1879,
+      "med": 3.1957,
+      "max": 28.5139,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "http_req_receiving": {
+      "count": 98420,
+      "avg": 0.07555206360495892,
+      "min": 0,
+      "med": 0,
+      "max": 16.3146,
+      "p(90)": 0.5202,
+      "p(95)": 0.5555,
+      "p(99)": 0.711
+    },
+    "http_req_duration{scenario:spike,op:read}": {
+      "p(99)": 72.77939999999988,
+      "count": 13569,
+      "avg": 4.296324858132509,
+      "min": 0,
+      "med": 1.6272,
+      "max": 191.0975,
+      "p(90)": 3.921480000000003,
+      "p(95)": 16.43359999999989,
+      "thresholds": {
+        "p(95)<1500": false
+      }
+    },
+    "checks{scenario:sustained}": {
+      "passes": 7353,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "checks{scenario:spike}": {
+      "passes": 16960,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_tls_handshaking": {
+      "count": 98420,
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "max": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0
+    },
+    "http_req_duration{scenario:invalid}": {
+      "med": 0.5193,
+      "max": 175.6033,
+      "p(90)": 1.0913700000000002,
+      "p(95)": 85.33336000000001,
+      "p(99)": 128.70463400000006,
+      "count": 5600,
+      "avg": 7.578501089285714,
+      "min": 0,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "checks{scenario:registration}": {
+      "passes": 704,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_connecting": {
+      "avg": 0.002131306644990855,
+      "min": 0,
+      "med": 0,
+      "max": 3.3117,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 98420
+    },
+    "http_req_duration{scenario:stress,op:write}": {
+      "med": 1.1826,
+      "max": 211.8281,
+      "p(90)": 3.2718200000000013,
+      "p(95)": 9.580699999999991,
+      "p(99)": 45.04689600000065,
+      "count": 8573,
+      "avg": 3.2334985069404056,
+      "min": 0.5138,
+      "thresholds": {
+        "p(95)<1500": false
+      }
+    },
+    "data_sent": {
+      "count": 37241178,
+      "rate": 117805.6830248312
+    },
+    "http_req_duration{scenario:spike}": {
+      "med": 1.7095,
+      "max": 197.2628,
+      "p(90)": 5.229720000000003,
+      "p(95)": 17.78151499999998,
+      "p(99)": 72.78585999999994,
+      "count": 16960,
+      "avg": 4.577817600235874,
+      "min": 0,
+      "thresholds": {
+        "p(95)<1500": false,
+        "p(99)<3000": false
+      }
+    },
+    "http_req_failed": {
+      "fails": 98420,
+      "passes": 0,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_blocked": {
+      "med": 0,
+      "max": 9.5255,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 98420,
+      "avg": 0.004079635236740499,
+      "min": 0
+    },
+    "http_req_duration{scenario:sustained}": {
+      "p(95)": 4.074519999999997,
+      "p(99)": 31.24401999999972,
+      "count": 7353,
+      "avg": 2.7133642866857,
+      "min": 0,
+      "med": 1.7852,
+      "max": 128.5224,
+      "p(90)": 3.31454,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "http_req_duration{scenario:mixed}": {
+      "p(99)": 11.516680000000045,
+      "count": 3921,
+      "avg": 2.5345539913287456,
+      "min": 0,
+      "med": 2.3253,
+      "max": 28.5139,
+      "p(90)": 3.4396,
+      "p(95)": 3.8816,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "http_req_failed{scenario:auth}": {
+      "passes": 0,
+      "fails": 1925,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "iteration_duration": {
+      "min": 0.5137,
+      "med": 154.9496,
+      "max": 1042.2291,
+      "p(90)": 275.85994,
+      "p(95)": 290.55028,
+      "p(99)": 311.51427600000005,
+      "count": 75677,
+      "avg": 155.66388673044656
+    },
+    "iterations": {
+      "count": 75677,
+      "rate": 239.39040473612707
+    }
+  },
+  "setup_data": "<removed: contained test-user JWTs>"
+}

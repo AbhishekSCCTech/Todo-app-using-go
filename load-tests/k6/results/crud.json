@@ -1,0 +1,268 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {
+      "setup": {
+        "checks": {
+          "register: status 201": {
+            "name": "register: status 201",
+            "path": "::setup::register: status 201",
+            "id": "40b45636524ff31b638019f68cb1a337",
+            "passes": 20,
+            "fails": 0
+          },
+          "login: status 200": {
+            "name": "login: status 200",
+            "path": "::setup::login: status 200",
+            "id": "638c85000baaeede3d6e857733f783df",
+            "passes": 20,
+            "fails": 0
+          },
+          "login: has access_token": {
+            "passes": 20,
+            "fails": 0,
+            "name": "login: has access_token",
+            "path": "::setup::login: has access_token",
+            "id": "bd392d9d483b5a6ce3484630f8fc9328"
+          },
+          "login: token_type Bearer": {
+            "path": "::setup::login: token_type Bearer",
+            "id": "72a2a2f390d453d63bf0e8addeddccbc",
+            "passes": 20,
+            "fails": 0,
+            "name": "login: token_type Bearer"
+          }
+        },
+        "name": "setup",
+        "path": "::setup",
+        "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+        "groups": {}
+      }
+    },
+    "checks": {
+      "create 201 Todo": {
+        "passes": 1863,
+        "fails": 0,
+        "name": "create 201 Todo",
+        "path": "::create 201 Todo",
+        "id": "f526fac74226ef296ef327c24bc14d3d"
+      },
+      "get 200": {
+        "name": "get 200",
+        "path": "::get 200",
+        "id": "2c445af86d719d43e970db9ef11acf1c",
+        "passes": 1863,
+        "fails": 0
+      },
+      "list 200 page": {
+        "name": "list 200 page",
+        "path": "::list 200 page",
+        "id": "764297fdbb070bbf7cac886dc202e8a8",
+        "passes": 1863,
+        "fails": 0
+      },
+      "patch title 200": {
+        "name": "patch title 200",
+        "path": "::patch title 200",
+        "id": "5dc9fc51492e7ca33b74bf8d8e10fa7e",
+        "passes": 1863,
+        "fails": 0
+      },
+      "patch complete 200": {
+        "name": "patch complete 200",
+        "path": "::patch complete 200",
+        "id": "ea445e835d3b924435246181e4d85d63",
+        "passes": 1863,
+        "fails": 0
+      },
+      "delete 204": {
+        "name": "delete 204",
+        "path": "::delete 204",
+        "id": "64a47c6a524c056844e665ff7d06a25c",
+        "passes": 1863,
+        "fails": 0
+      },
+      "get after delete: status 404": {
+        "name": "get after delete: status 404",
+        "path": "::get after delete: status 404",
+        "id": "ca4a6a198b74dd95686ea5c497c6d2ec",
+        "passes": 1863,
+        "fails": 0
+      },
+      "get after delete: error code not_found": {
+        "name": "get after delete: error code not_found",
+        "path": "::get after delete: error code not_found",
+        "id": "b8ca36ba54948eb874a399f4699aa8be",
+        "passes": 1863,
+        "fails": 0
+      }
+    }
+  },
+  "metrics": {
+    "iteration_duration": {
+      "p(90)": 283.54812,
+      "p(95)": 296.8357,
+      "p(99)": 308.206922,
+      "count": 1863,
+      "avg": 161.83341014492768,
+      "min": 7.4787,
+      "med": 160.1981,
+      "max": 335.4927
+    },
+    "http_req_sending": {
+      "avg": 0.010643492622770314,
+      "min": 0,
+      "med": 0,
+      "max": 1.094,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5278560000000001,
+      "count": 13623
+    },
+    "http_req_receiving": {
+      "avg": 0.04380253982235926,
+      "min": 0,
+      "med": 0,
+      "max": 8.672,
+      "p(90)": 0,
+      "p(95)": 0.5246,
+      "p(99)": 0.6037560000000002,
+      "count": 13623
+    },
+    "http_req_duration{expected_response:true}": {
+      "p(99)": 12.038724000000089,
+      "count": 13623,
+      "avg": 1.6668871907803047,
+      "min": 0,
+      "med": 1.068,
+      "max": 69.0459,
+      "p(90)": 2.32582,
+      "p(95)": 3.22597
+    },
+    "vus_max": {
+      "value": 10,
+      "min": 10,
+      "max": 10
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 13623,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_reqs": {
+      "count": 13623,
+      "rate": 404.73144397537294
+    },
+    "http_req_duration{scenario:crud}": {
+      "p(95)": 3.1625,
+      "p(99)": 10.285840000000006,
+      "count": 13041,
+      "avg": 1.48646007208036,
+      "min": 0,
+      "med": 1.0669,
+      "max": 63.5388,
+      "p(90)": 2.3192,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "http_req_blocked": {
+      "max": 1.7177,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 13623,
+      "avg": 0.002874242090582104,
+      "min": 0,
+      "med": 0
+    },
+    "http_req_waiting": {
+      "p(99)": 11.920502000000036,
+      "count": 13623,
+      "avg": 1.6124411583351734,
+      "min": 0,
+      "med": 1.0641,
+      "max": 66.9146,
+      "p(90)": 2.1966000000000006,
+      "p(95)": 3.152239999999999
+    },
+    "iterations": {
+      "rate": 55.3486515544388,
+      "count": 1863
+    },
+    "checks{scenario:crud}": {
+      "passes": 14904,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_failed{scenario:crud}": {
+      "passes": 0,
+      "fails": 13041,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_connecting": {
+      "max": 1.1732,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 13623,
+      "avg": 0.00044937972546428833,
+      "min": 0,
+      "med": 0
+    },
+    "vus": {
+      "min": 0,
+      "max": 10,
+      "value": 10
+    },
+    "http_req_duration": {
+      "count": 13623,
+      "avg": 1.6668871907803047,
+      "min": 0,
+      "med": 1.068,
+      "max": 69.0459,
+      "p(90)": 2.32582,
+      "p(95)": 3.22597,
+      "p(99)": 12.038724000000089
+    },
+    "checks": {
+      "passes": 14984,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "data_sent": {
+      "count": 5620588,
+      "rate": 166984.41585778855
+    },
+    "data_received": {
+      "rate": 311212.1578699457,
+      "count": 10475201
+    },
+    "http_req_tls_handshaking": {
+      "count": 13623,
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "max": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0
+    }
+  },
+  "setup_data": "<removed: contained test-user JWTs>"
+}

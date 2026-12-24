@@ -1,0 +1,203 @@
+{
+  "metrics": {
+    "http_req_duration{scenario:registration}": {
+      "p(99)": 158.107434,
+      "count": 370,
+      "avg": 95.77377405405402,
+      "min": 56.7269,
+      "med": 91.5515,
+      "max": 189.2109,
+      "p(90)": 123.88332000000001,
+      "p(95)": 132.87327,
+      "thresholds": {
+        "p(95)<1000": false,
+        "p(99)<2000": false
+      }
+    },
+    "http_req_duration": {
+      "p(90)": 123.71895000000004,
+      "p(95)": 132.86953,
+      "p(99)": 158.082206,
+      "count": 372,
+      "avg": 95.26178198924728,
+      "min": 0.5326,
+      "med": 91.4498,
+      "max": 189.2109
+    },
+    "http_req_receiving": {
+      "p(99)": 7.3251910000000064,
+      "count": 372,
+      "avg": 0.9268327956989253,
+      "min": 0,
+      "med": 0.3879,
+      "max": 9.4482,
+      "p(90)": 2.83731,
+      "p(95)": 3.7032999999999987
+    },
+    "iterations": {
+      "rate": 15.265052440889294,
+      "count": 309
+    },
+    "http_req_waiting": {
+      "p(95)": 131.57318,
+      "p(99)": 158.082206,
+      "count": 372,
+      "avg": 94.32770510752685,
+      "min": 0.5326,
+      "med": 90.57115,
+      "max": 189.2109,
+      "p(90)": 122.72644000000003
+    },
+    "iteration_duration": {
+      "count": 309,
+      "avg": 260.9468122977346,
+      "min": 87.5737,
+      "med": 251.9234,
+      "max": 585.3245,
+      "p(90)": 382.20866,
+      "p(95)": 406.0138799999998,
+      "p(99)": 466.40967200000006
+    },
+    "checks{scenario:registration}": {
+      "passes": 740,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_duration{expected_response:true}": {
+      "p(99)": 158.082206,
+      "count": 372,
+      "avg": 95.26178198924728,
+      "min": 0.5326,
+      "med": 91.4498,
+      "max": 189.2109,
+      "p(90)": 123.71895000000004,
+      "p(95)": 132.86953
+    },
+    "http_req_tls_handshaking": {
+      "min": 0,
+      "med": 0,
+      "max": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 372,
+      "avg": 0
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 372,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "data_sent": {
+      "count": 81516,
+      "rate": 4027.009756542174
+    },
+    "data_received": {
+      "count": 142804,
+      "rate": 7054.726695044514
+    },
+    "checks": {
+      "passes": 740,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_failed{scenario:registration}": {
+      "passes": 0,
+      "fails": 370,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_sending": {
+      "max": 0.6014,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.4766470000000011,
+      "count": 372,
+      "avg": 0.007244086021505376,
+      "min": 0,
+      "med": 0
+    },
+    "http_req_connecting": {
+      "p(99)": 0.5392,
+      "count": 372,
+      "avg": 0.011068817204301076,
+      "min": 0,
+      "med": 0,
+      "max": 1.4468,
+      "p(90)": 0,
+      "p(95)": 0
+    },
+    "http_reqs": {
+      "rate": 18.37734468611915,
+      "count": 372
+    },
+    "http_req_blocked": {
+      "med": 0,
+      "max": 1.9759,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5392,
+      "count": 372,
+      "avg": 0.012491129032258064,
+      "min": 0
+    },
+    "vus": {
+      "value": 4,
+      "min": 4,
+      "max": 4
+    },
+    "vus_max": {
+      "value": 4,
+      "min": 4,
+      "max": 4
+    }
+  },
+  "setup_data": "<removed: contained test-user JWTs>",
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {},
+    "checks": {
+      "register 201": {
+        "name": "register 201",
+        "path": "::register 201",
+        "id": "f3983653792ba8ee84882263c7d416b3",
+        "passes": 309,
+        "fails": 0
+      },
+      "register body has id+email": {
+        "passes": 309,
+        "fails": 0,
+        "name": "register body has id+email",
+        "path": "::register body has id+email",
+        "id": "fdf5b1eb10d30a4ad57129eb40427f72"
+      },
+      "duplicate register: status 409": {
+        "fails": 0,
+        "name": "duplicate register: status 409",
+        "path": "::duplicate register: status 409",
+        "id": "eea2e0430bae4e26f76b1b74d5617e84",
+        "passes": 61
+      },
+      "duplicate register: error code email_taken": {
+        "id": "02a0db2ccf7ce7159981e7c06f1b3856",
+        "passes": 61,
+        "fails": 0,
+        "name": "duplicate register: error code email_taken",
+        "path": "::duplicate register: error code email_taken"
+      }
+    }
+  }
+}

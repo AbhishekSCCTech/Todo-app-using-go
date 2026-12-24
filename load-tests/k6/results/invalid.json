@@ -1,0 +1,408 @@
+{
+  "metrics": {
+    "vus_max": {
+      "value": 5,
+      "min": 5,
+      "max": 5
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 6924,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_tls_handshaking": {
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 6924,
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "max": 0,
+      "p(90)": 0
+    },
+    "iteration_duration": {
+      "count": 453,
+      "avg": 221.66752560706388,
+      "min": 68.6116,
+      "med": 227.7441,
+      "max": 420.7214,
+      "p(90)": 338.45124,
+      "p(95)": 354.32151999999996,
+      "p(99)": 371.912188
+    },
+    "checks": {
+      "passes": 12764,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_req_connecting": {
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 6924,
+      "avg": 0.0013288272674754473,
+      "min": 0,
+      "med": 0,
+      "max": 1.997,
+      "p(90)": 0
+    },
+    "data_received": {
+      "count": 2594995,
+      "rate": 109264.45866840726
+    },
+    "data_sent": {
+      "count": 2137725,
+      "rate": 90010.71867457198
+    },
+    "checks{scenario:invalid}": {
+      "passes": 12684,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "http_reqs": {
+      "rate": 291.5408745758862,
+      "count": 6924
+    },
+    "vus": {
+      "value": 5,
+      "min": 0,
+      "max": 5
+    },
+    "http_req_waiting": {
+      "max": 125.2969,
+      "p(90)": 1.5893999999999997,
+      "p(95)": 61.51213499999999,
+      "p(99)": 68.652119,
+      "count": 6924,
+      "avg": 4.9051177931831225,
+      "min": 0,
+      "med": 0
+    },
+    "iterations": {
+      "count": 453,
+      "rate": 19.073948033344376
+    },
+    "http_req_duration{expected_response:true}": {
+      "avg": 5.002861192952041,
+      "min": 0,
+      "med": 0.35045000000000004,
+      "max": 125.2969,
+      "p(90)": 1.5991799999999998,
+      "p(95)": 62.273814999999985,
+      "p(99)": 69.20868199999997,
+      "count": 6924
+    },
+    "http_req_duration{scenario:invalid}": {
+      "med": 0,
+      "max": 125.2969,
+      "p(90)": 0.7694400000000003,
+      "p(95)": 62.22904,
+      "p(99)": 68.997321,
+      "count": 6342,
+      "avg": 4.914041422264261,
+      "min": 0,
+      "thresholds": {
+        "p(95)<200": false,
+        "p(99)<500": false
+      }
+    },
+    "http_req_failed{scenario:invalid}": {
+      "passes": 0,
+      "fails": 6342,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_blocked": {
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "count": 6924,
+      "avg": 0.0037279751588677056,
+      "min": 0,
+      "med": 0,
+      "max": 1.997
+    },
+    "http_req_receiving": {
+      "p(99)": 1.6209119999999688,
+      "count": 6924,
+      "avg": 0.08684023685730805,
+      "min": 0,
+      "med": 0,
+      "max": 9.525,
+      "p(90)": 0,
+      "p(95)": 0.5326849999999999
+    },
+    "http_req_duration": {
+      "med": 0.35045000000000004,
+      "max": 125.2969,
+      "p(90)": 1.5991799999999998,
+      "p(95)": 62.273814999999985,
+      "p(99)": 69.20868199999997,
+      "count": 6924,
+      "avg": 5.002861192952041,
+      "min": 0
+    },
+    "http_req_sending": {
+      "min": 0,
+      "med": 0,
+      "max": 1.5202,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5272539999999999,
+      "count": 6924,
+      "avg": 0.010903162911611785
+    }
+  },
+  "setup_data": "<removed: contained test-user JWTs>",
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {
+      "setup": {
+        "checks": {
+          "register: status 201": {
+            "fails": 0,
+            "name": "register: status 201",
+            "path": "::setup::register: status 201",
+            "id": "40b45636524ff31b638019f68cb1a337",
+            "passes": 20
+          },
+          "login: status 200": {
+            "id": "638c85000baaeede3d6e857733f783df",
+            "passes": 20,
+            "fails": 0,
+            "name": "login: status 200",
+            "path": "::setup::login: status 200"
+          },
+          "login: has access_token": {
+            "name": "login: has access_token",
+            "path": "::setup::login: has access_token",
+            "id": "bd392d9d483b5a6ce3484630f8fc9328",
+            "passes": 20,
+            "fails": 0
+          },
+          "login: token_type Bearer": {
+            "name": "login: token_type Bearer",
+            "path": "::setup::login: token_type Bearer",
+            "id": "72a2a2f390d453d63bf0e8addeddccbc",
+            "passes": 20,
+            "fails": 0
+          }
+        },
+        "name": "setup",
+        "path": "::setup",
+        "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+        "groups": {}
+      }
+    },
+    "checks": {
+      "register malformed JSON: status 400": {
+        "fails": 0,
+        "name": "register malformed JSON: status 400",
+        "path": "::register malformed JSON: status 400",
+        "id": "57387812889e56f5a6d757a0776d1fda",
+        "passes": 453
+      },
+      "register malformed JSON: error code validation_failed": {
+        "name": "register malformed JSON: error code validation_failed",
+        "path": "::register malformed JSON: error code validation_failed",
+        "id": "63e6b9934680b6f1c5767f9d2fc103bb",
+        "passes": 453,
+        "fails": 0
+      },
+      "register invalid email: status 400": {
+        "name": "register invalid email: status 400",
+        "path": "::register invalid email: status 400",
+        "id": "f3925a483c29509f96970f69842468cd",
+        "passes": 453,
+        "fails": 0
+      },
+      "register invalid email: error code validation_failed": {
+        "name": "register invalid email: error code validation_failed",
+        "path": "::register invalid email: error code validation_failed",
+        "id": "dc5e7677bdad770795f272caa4229fe6",
+        "passes": 453,
+        "fails": 0
+      },
+      "register short password: status 400": {
+        "fails": 0,
+        "name": "register short password: status 400",
+        "path": "::register short password: status 400",
+        "id": "31a67b0ed78628e6be343ab8b0aef7db",
+        "passes": 453
+      },
+      "register short password: error code validation_failed": {
+        "name": "register short password: error code validation_failed",
+        "path": "::register short password: error code validation_failed",
+        "id": "b8f82de352fa91ab08b0cefdb11ac17c",
+        "passes": 453,
+        "fails": 0
+      },
+      "login unknown user: status 401": {
+        "passes": 453,
+        "fails": 0,
+        "name": "login unknown user: status 401",
+        "path": "::login unknown user: status 401",
+        "id": "ce8f3ce4545122465f2a40312f0fe32b"
+      },
+      "login unknown user: error code invalid_credentials": {
+        "name": "login unknown user: error code invalid_credentials",
+        "path": "::login unknown user: error code invalid_credentials",
+        "id": "6fc64cbf8dc7d89bab33ac44d023a897",
+        "passes": 453,
+        "fails": 0
+      },
+      "list without token: status 401": {
+        "name": "list without token: status 401",
+        "path": "::list without token: status 401",
+        "id": "baddbaa0550faa0df5f8468752c402d1",
+        "passes": 453,
+        "fails": 0
+      },
+      "list without token: error code unauthorized": {
+        "path": "::list without token: error code unauthorized",
+        "id": "30173ecc905c53ca0f91a67e8b9ec234",
+        "passes": 453,
+        "fails": 0,
+        "name": "list without token: error code unauthorized"
+      },
+      "list with bad token: status 401": {
+        "passes": 453,
+        "fails": 0,
+        "name": "list with bad token: status 401",
+        "path": "::list with bad token: status 401",
+        "id": "25ed127a03d8a8ee347f4eef7ec0ef19"
+      },
+      "list with bad token: error code unauthorized": {
+        "fails": 0,
+        "name": "list with bad token: error code unauthorized",
+        "path": "::list with bad token: error code unauthorized",
+        "id": "9ca5a31d651f01523a2d60da3d3b260f",
+        "passes": 453
+      },
+      "validate without token: status 401": {
+        "path": "::validate without token: status 401",
+        "id": "64791256f2b712000749a18543670b90",
+        "passes": 453,
+        "fails": 0,
+        "name": "validate without token: status 401"
+      },
+      "validate without token: error code unauthorized": {
+        "name": "validate without token: error code unauthorized",
+        "path": "::validate without token: error code unauthorized",
+        "id": "ac5f8d3c3cd50d81ac4ffceab368b054",
+        "passes": 453,
+        "fails": 0
+      },
+      "create empty title: status 400": {
+        "name": "create empty title: status 400",
+        "path": "::create empty title: status 400",
+        "id": "7a20d82369748627e3f2acfc1437b597",
+        "passes": 453,
+        "fails": 0
+      },
+      "create empty title: error code validation_failed": {
+        "path": "::create empty title: error code validation_failed",
+        "id": "68bb5e2abe230fb6aadbdf521682d536",
+        "passes": 453,
+        "fails": 0,
+        "name": "create empty title: error code validation_failed"
+      },
+      "create 201-char title: status 400": {
+        "passes": 453,
+        "fails": 0,
+        "name": "create 201-char title: status 400",
+        "path": "::create 201-char title: status 400",
+        "id": "2227037855fcc48f47970c257c8a109b"
+      },
+      "create 201-char title: error code validation_failed": {
+        "name": "create 201-char title: error code validation_failed",
+        "path": "::create 201-char title: error code validation_failed",
+        "id": "cabb72fe39e653cf5ca3691b735c0335",
+        "passes": 453,
+        "fails": 0
+      },
+      "create malformed JSON: status 400": {
+        "name": "create malformed JSON: status 400",
+        "path": "::create malformed JSON: status 400",
+        "id": "1ade06ddc381c6f93d6963f8fc1cd42a",
+        "passes": 453,
+        "fails": 0
+      },
+      "create malformed JSON: error code validation_failed": {
+        "path": "::create malformed JSON: error code validation_failed",
+        "id": "f05c56b432ce68c2890edf93a4b0337b",
+        "passes": 453,
+        "fails": 0,
+        "name": "create malformed JSON: error code validation_failed"
+      },
+      "patch empty body: status 400": {
+        "name": "patch empty body: status 400",
+        "path": "::patch empty body: status 400",
+        "id": "4f0cae9d6b5a7d77c5912476da2ae32b",
+        "passes": 453,
+        "fails": 0
+      },
+      "patch empty body: error code validation_failed": {
+        "name": "patch empty body: error code validation_failed",
+        "path": "::patch empty body: error code validation_failed",
+        "id": "e604b6297eed5cc0658d657f07389980",
+        "passes": 453,
+        "fails": 0
+      },
+      "list invalid query: status 400": {
+        "name": "list invalid query: status 400",
+        "path": "::list invalid query: status 400",
+        "id": "da87d9a3dce5f241c2d36cdeb5bbe4d5",
+        "passes": 453,
+        "fails": 0
+      },
+      "list invalid query: error code validation_failed": {
+        "path": "::list invalid query: error code validation_failed",
+        "id": "5de22670e27bec3879da9e3d71d814c1",
+        "passes": 453,
+        "fails": 0,
+        "name": "list invalid query: error code validation_failed"
+      },
+      "get non-numeric id: status 400": {
+        "path": "::get non-numeric id: status 400",
+        "id": "af77f7e7a7cd420bc00c1ba34a8659ac",
+        "passes": 453,
+        "fails": 0,
+        "name": "get non-numeric id: status 400"
+      },
+      "get non-numeric id: error code validation_failed": {
+        "id": "a38086e57cc45a8b21950dcca13a20d9",
+        "passes": 453,
+        "fails": 0,
+        "name": "get non-numeric id: error code validation_failed",
+        "path": "::get non-numeric id: error code validation_failed"
+      },
+      "get missing id: status 404": {
+        "name": "get missing id: status 404",
+        "path": "::get missing id: status 404",
+        "id": "4d659648eaf18116f5b6b75f2f32d8ea",
+        "passes": 453,
+        "fails": 0
+      },
+      "get missing id: error code not_found": {
+        "passes": 453,
+        "fails": 0,
+        "name": "get missing id: error code not_found",
+        "path": "::get missing id: error code not_found",
+        "id": "80472209dc980f78008133cc9600ad31"
+      }
+    }
+  }
+}

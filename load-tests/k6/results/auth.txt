@@ -1,0 +1,58 @@
+time="2026-12-24T12:28:10+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+time="2026-12-24T12:28:30+05:30" level=info msg="teardown: deleted 200 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:auth}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:auth}
+    ✓ 'p(95)<1000' p(95)=87.84ms
+    ✓ 'p(99)<2000' p(99)=120.14ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:auth}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2696    106.327596/s
+    checks_succeeded...: 100.00% 2696 out of 2696
+    checks_failed......: 0.00%   0 out of 2696
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ login 200
+    ✓ login returns Bearer token
+    ✓ validate 200 same email
+    ✓ me 200
+
+    HTTP
+    http_req_duration..............: avg=14.3ms   min=0s      med=534.65µs max=152.8ms  p(90)=66.6ms   p(95)=87.91ms p(99)=120.72ms count=2762
+      { expected_response:true }...: avg=14.3ms   min=0s      med=534.65µs max=152.8ms  p(90)=66.6ms   p(95)=87.91ms p(99)=120.72ms count=2762
+      { scenario:auth }............: avg=15.81ms  min=0s      med=505.9µs  max=152.8ms  p(90)=67.75ms  p(95)=87.84ms p(99)=120.14ms count=2180
+    http_req_failed................: 0.00%  0 out of 2762
+      { scenario:auth }............: 0.00%  0 out of 2180
+    http_reqs......................: 2762   108.930572/s
+
+    EXECUTION
+    iteration_duration.............: avg=230.53ms min=63.86ms med=227.52ms max=436.16ms p(90)=345.58ms p(95)=363.1ms p(99)=401.99ms count=436 
+    iterations.....................: 436    17.195412/s
+    vus............................: 1      min=0         max=5
+    vus_max........................: 5      min=5         max=5
+
+    NETWORK
+    data_received..................: 1.2 MB 45 kB/s
+    data_sent......................: 1.0 MB 40 kB/s
+
+
+

@@ -1,0 +1,231 @@
+time="2026-12-24T12:35:12+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+time="2026-12-24T12:40:24+05:30" level=info msg="teardown: deleted 1236 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:auth}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:crud}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:health}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:invalid}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:mixed}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:registration}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:spike}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:stress}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:sustained}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:auth}
+    ✓ 'p(95)<1000' p(95)=109.3ms
+    ✓ 'p(99)<2000' p(99)=133.61ms
+
+    http_req_duration{scenario:crud}
+    ✓ 'p(95)<200' p(95)=13.21ms
+    ✓ 'p(99)<500' p(99)=44.77ms
+
+    http_req_duration{scenario:health}
+    ✓ 'p(95)<50' p(95)=1.19ms
+    ✓ 'p(99)<100' p(99)=1.67ms
+
+    http_req_duration{scenario:invalid}
+    ✓ 'p(95)<200' p(95)=85.33ms
+    ✓ 'p(99)<500' p(99)=128.7ms
+
+    http_req_duration{scenario:mixed,op:read}
+    ✓ 'p(95)<200' p(95)=3.31ms
+
+    http_req_duration{scenario:mixed,op:write}
+    ✓ 'p(95)<200' p(95)=4.86ms
+
+    http_req_duration{scenario:mixed}
+    ✓ 'p(95)<200' p(95)=3.88ms
+    ✓ 'p(99)<500' p(99)=11.51ms
+
+    http_req_duration{scenario:registration}
+    ✓ 'p(95)<1000' p(95)=139.65ms
+    ✓ 'p(99)<2000' p(99)=200.81ms
+
+    http_req_duration{scenario:spike,op:read}
+    ✓ 'p(95)<1500' p(95)=16.43ms
+
+    http_req_duration{scenario:spike,op:write}
+    ✓ 'p(95)<1500' p(95)=20.84ms
+
+    http_req_duration{scenario:spike}
+    ✓ 'p(95)<1500' p(95)=17.78ms
+    ✓ 'p(99)<3000' p(99)=72.78ms
+
+    http_req_duration{scenario:stress,op:read}
+    ✓ 'p(95)<1500' p(95)=9.05ms
+
+    http_req_duration{scenario:stress,op:write}
+    ✓ 'p(95)<1500' p(95)=9.58ms
+
+    http_req_duration{scenario:stress}
+    ✓ 'p(95)<1500' p(95)=9.14ms
+    ✓ 'p(99)<3000' p(99)=40.68ms
+
+    http_req_duration{scenario:sustained,op:read}
+    ✓ 'p(95)<200' p(95)=3.36ms
+
+    http_req_duration{scenario:sustained,op:write}
+    ✓ 'p(95)<200' p(95)=5.76ms
+
+    http_req_duration{scenario:sustained}
+    ✓ 'p(95)<200' p(95)=4.07ms
+    ✓ 'p(99)<500' p(99)=31.24ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:auth}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:crud}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:health}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:invalid}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:mixed}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:registration}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:spike}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:stress}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:sustained}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 104933  331.936432/s
+    checks_succeeded...: 100.00% 104933 out of 104933
+    checks_failed......: 0.00%   0 out of 104933
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ healthz 200 ok
+    ✓ readyz 200 ready
+    ✓ register 201
+    ✓ register body has id+email
+    ✓ duplicate register: status 409
+    ✓ duplicate register: error code email_taken
+    ✓ login 200
+    ✓ login returns Bearer token
+    ✓ validate 200 same email
+    ✓ me 200
+    ✓ create 201 Todo
+    ✓ get 200
+    ✓ list 200 page
+    ✓ patch title 200
+    ✓ patch complete 200
+    ✓ delete 204
+    ✓ get after delete: status 404
+    ✓ get after delete: error code not_found
+    ✓ list 200
+    ✓ patch 200
+    ✓ create 201
+    ✓ register malformed JSON: status 400
+    ✓ register malformed JSON: error code validation_failed
+    ✓ register invalid email: status 400
+    ✓ register invalid email: error code validation_failed
+    ✓ register short password: status 400
+    ✓ register short password: error code validation_failed
+    ✓ login unknown user: status 401
+    ✓ login unknown user: error code invalid_credentials
+    ✓ list without token: status 401
+    ✓ list without token: error code unauthorized
+    ✓ list with bad token: status 401
+    ✓ list with bad token: error code unauthorized
+    ✓ validate without token: status 401
+    ✓ validate without token: error code unauthorized
+    ✓ create empty title: status 400
+    ✓ create empty title: error code validation_failed
+    ✓ create 201-char title: status 400
+    ✓ create 201-char title: error code validation_failed
+    ✓ create malformed JSON: status 400
+    ✓ create malformed JSON: error code validation_failed
+    ✓ patch empty body: status 400
+    ✓ patch empty body: error code validation_failed
+    ✓ list invalid query: status 400
+    ✓ list invalid query: error code validation_failed
+    ✓ get non-numeric id: status 400
+    ✓ get non-numeric id: error code validation_failed
+    ✓ get missing id: status 404
+    ✓ get missing id: error code not_found
+
+    HTTP
+    http_req_duration...................: avg=3.91ms   min=0s      med=1.05ms   max=577.4ms  p(90)=3.45ms   p(95)=11.42ms  p(99)=89.86ms  count=98420
+      { expected_response:true }........: avg=3.91ms   min=0s      med=1.05ms   max=577.4ms  p(90)=3.45ms   p(95)=11.42ms  p(99)=89.86ms  count=98420
+      { scenario:auth }.................: avg=20.06ms  min=0s      med=523µs    max=161.58ms p(90)=95.54ms  p(95)=109.3ms  p(99)=133.61ms count=1925 
+      { scenario:crud }.................: avg=3.87ms   min=0s      med=1.63ms   max=577.4ms  p(90)=5.36ms   p(95)=13.21ms  p(99)=44.77ms  count=11998
+      { scenario:health }...............: avg=551.5µs  min=0s      med=554.75µs max=20.52ms  p(90)=1.08ms   p(95)=1.19ms   p(99)=1.67ms   count=5392 
+      { scenario:invalid }..............: avg=7.57ms   min=0s      med=519.29µs max=175.6ms  p(90)=1.09ms   p(95)=85.33ms  p(99)=128.7ms  count=5600 
+      { scenario:mixed,op:read }........: avg=2.33ms   min=0s      med=2.14ms   max=28.18ms  p(90)=3.05ms   p(95)=3.31ms   p(99)=12.31ms  count=3149 
+      { scenario:mixed,op:write }.......: avg=3.36ms   min=1.18ms  med=3.19ms   max=28.51ms  p(90)=4.35ms   p(95)=4.86ms   p(99)=10.31ms  count=772  
+      { scenario:mixed }................: avg=2.53ms   min=0s      med=2.32ms   max=28.51ms  p(90)=3.43ms   p(95)=3.88ms   p(99)=11.51ms  count=3921 
+      { scenario:registration }.........: avg=98.33ms  min=71.5ms  med=90.17ms  max=362.57ms p(90)=127.63ms p(95)=139.65ms p(99)=200.81ms count=352  
+      { scenario:spike,op:read }........: avg=4.29ms   min=0s      med=1.62ms   max=191.09ms p(90)=3.92ms   p(95)=16.43ms  p(99)=72.77ms  count=13569
+      { scenario:spike,op:write }.......: avg=5.7ms    min=535.4µs med=2.7ms    max=197.26ms p(90)=7.73ms   p(95)=20.84ms  p(99)=71.67ms  count=3391 
+      { scenario:spike }................: avg=4.57ms   min=0s      med=1.7ms    max=197.26ms p(90)=5.22ms   p(95)=17.78ms  p(99)=72.78ms  count=16960
+      { scenario:stress,op:read }.......: avg=2.3ms    min=0s      med=536.4µs  max=274.88ms p(90)=1.6ms    p(95)=9.05ms   p(99)=39.89ms  count=34728
+      { scenario:stress,op:write }......: avg=3.23ms   min=513.8µs med=1.18ms   max=211.82ms p(90)=3.27ms   p(95)=9.58ms   p(99)=45.04ms  count=8573 
+      { scenario:stress }...............: avg=2.49ms   min=0s      med=614.8µs  max=274.88ms p(90)=2.17ms   p(95)=9.14ms   p(99)=40.68ms  count=43301
+      { scenario:sustained,op:read }....: avg=2.46ms   min=0s      med=1.63ms   max=128.52ms p(90)=2.98ms   p(95)=3.36ms   p(99)=27.77ms  count=5875 
+      { scenario:sustained,op:write }...: avg=3.68ms   min=1.03ms  med=2.65ms   max=108.31ms p(90)=4.39ms   p(95)=5.76ms   p(99)=41.15ms  count=1478 
+      { scenario:sustained }............: avg=2.71ms   min=0s      med=1.78ms   max=128.52ms p(90)=3.31ms   p(95)=4.07ms   p(99)=31.24ms  count=7353 
+    http_req_failed.....................: 0.00%  0 out of 98420
+      { scenario:auth }.................: 0.00%  0 out of 1925
+      { scenario:crud }.................: 0.00%  0 out of 11998
+      { scenario:health }...............: 0.00%  0 out of 5392
+      { scenario:invalid }..............: 0.00%  0 out of 5600
+      { scenario:mixed }................: 0.00%  0 out of 3921
+      { scenario:registration }.........: 0.00%  0 out of 352
+      { scenario:spike }................: 0.00%  0 out of 16960
+      { scenario:stress }...............: 0.00%  0 out of 43301
+      { scenario:sustained }............: 0.00%  0 out of 7353
+    http_reqs...........................: 98420  311.333743/s
+
+    EXECUTION
+    iteration_duration..................: avg=155.66ms min=513.7µs med=154.94ms max=1.04s    p(90)=275.85ms p(95)=290.55ms p(99)=311.51ms count=75677
+    iterations..........................: 75677  239.390405/s
+    vus.................................: 0      min=0          max=200
+    vus_max.............................: 200    min=200        max=200
+
+    NETWORK
+    data_received.......................: 183 MB 580 kB/s
+    data_sent...........................: 37 MB  118 kB/s
+
+
+

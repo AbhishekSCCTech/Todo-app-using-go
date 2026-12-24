@@ -23,3 +23,5 @@ Bugs found by QA are added below as `#B<n>` with a link to the test report.
 | #B2 (#11) | T-004 | developer-2 | Create/PATCH accept trailing data after the JSON body (AC-009) | R1 (BUG-1-2) | Open |
 | #B3 (#12) | T-003 | developer-1 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-3) | Open |
 | #B4 (#13) | T-004 | developer-2 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-4) | Open |
+| #B5 (#14) | T-004 | developer-2 | Concurrent reads could use a stale cache epoch after a lost invalidation | developer-2 root-cause analysis | Fixed in 4156f6a; awaiting retest |
+| #B6 (pending on GitHub) | T-001/T-004 | developer-1 | Concurrent writes fail with 500 (SQLITE_BUSY) at the 400-VU breakpoint | .ack/TEST-REPORTS/2026-12-24-R2.md (BUG-2-1) | Open |

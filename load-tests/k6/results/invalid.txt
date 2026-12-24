@@ -1,0 +1,82 @@
+time="2026-12-24T12:29:49+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+time="2026-12-24T12:30:09+05:30" level=info msg="teardown: deleted 200 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:invalid}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:invalid}
+    ✓ 'p(95)<200' p(95)=62.22ms
+    ✓ 'p(99)<500' p(99)=68.99ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:invalid}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 12764   537.439013/s
+    checks_succeeded...: 100.00% 12764 out of 12764
+    checks_failed......: 0.00%   0 out of 12764
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ register malformed JSON: status 400
+    ✓ register malformed JSON: error code validation_failed
+    ✓ register invalid email: status 400
+    ✓ register invalid email: error code validation_failed
+    ✓ register short password: status 400
+    ✓ register short password: error code validation_failed
+    ✓ login unknown user: status 401
+    ✓ login unknown user: error code invalid_credentials
+    ✓ list without token: status 401
+    ✓ list without token: error code unauthorized
+    ✓ list with bad token: status 401
+    ✓ list with bad token: error code unauthorized
+    ✓ validate without token: status 401
+    ✓ validate without token: error code unauthorized
+    ✓ create empty title: status 400
+    ✓ create empty title: error code validation_failed
+    ✓ create 201-char title: status 400
+    ✓ create 201-char title: error code validation_failed
+    ✓ create malformed JSON: status 400
+    ✓ create malformed JSON: error code validation_failed
+    ✓ patch empty body: status 400
+    ✓ patch empty body: error code validation_failed
+    ✓ list invalid query: status 400
+    ✓ list invalid query: error code validation_failed
+    ✓ get non-numeric id: status 400
+    ✓ get non-numeric id: error code validation_failed
+    ✓ get missing id: status 404
+    ✓ get missing id: error code not_found
+
+    HTTP
+    http_req_duration..............: avg=5ms      min=0s      med=350.45µs max=125.29ms p(90)=1.59ms   p(95)=62.27ms  p(99)=69.2ms   count=6924
+      { expected_response:true }...: avg=5ms      min=0s      med=350.45µs max=125.29ms p(90)=1.59ms   p(95)=62.27ms  p(99)=69.2ms   count=6924
+      { scenario:invalid }.........: avg=4.91ms   min=0s      med=0s       max=125.29ms p(90)=769.44µs p(95)=62.22ms  p(99)=68.99ms  count=6342
+    http_req_failed................: 0.00%  0 out of 6924
+      { scenario:invalid }.........: 0.00%  0 out of 6342
+    http_reqs......................: 6924   291.540875/s
+
+    EXECUTION
+    iteration_duration.............: avg=221.66ms min=68.61ms med=227.74ms max=420.72ms p(90)=338.45ms p(95)=354.32ms p(99)=371.91ms count=453 
+    iterations.....................: 453    19.073948/s
+    vus............................: 5      min=0         max=5
+    vus_max........................: 5      min=5         max=5
+
+    NETWORK
+    data_received..................: 2.6 MB 109 kB/s
+    data_sent......................: 2.1 MB 90 kB/s
+
+
+

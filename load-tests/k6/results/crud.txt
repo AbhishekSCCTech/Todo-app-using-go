@@ -1,0 +1,62 @@
+time="2026-12-24T12:28:40+05:30" level=info msg="setup: 20 users, 200 seeded todos" source=console
+time="2026-12-24T12:29:11+05:30" level=info msg="teardown: deleted 200 todos of 20 users (accounts remain: no delete endpoint)" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+      {scenario:crud}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:crud}
+    ✓ 'p(95)<200' p(95)=3.16ms
+    ✓ 'p(99)<500' p(99)=10.28ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+      {scenario:crud}
+      ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 14984   445.165966/s
+    checks_succeeded...: 100.00% 14984 out of 14984
+    checks_failed......: 0.00%   0 out of 14984
+
+    ✓ register: status 201
+    ✓ login: status 200
+    ✓ login: has access_token
+    ✓ login: token_type Bearer
+    ✓ create 201 Todo
+    ✓ get 200
+    ✓ list 200 page
+    ✓ patch title 200
+    ✓ patch complete 200
+    ✓ delete 204
+    ✓ get after delete: status 404
+    ✓ get after delete: error code not_found
+
+    HTTP
+    http_req_duration..............: avg=1.66ms   min=0s     med=1.06ms   max=69.04ms  p(90)=2.32ms   p(95)=3.22ms   p(99)=12.03ms count=13623
+      { expected_response:true }...: avg=1.66ms   min=0s     med=1.06ms   max=69.04ms  p(90)=2.32ms   p(95)=3.22ms   p(99)=12.03ms count=13623
+      { scenario:crud }............: avg=1.48ms   min=0s     med=1.06ms   max=63.53ms  p(90)=2.31ms   p(95)=3.16ms   p(99)=10.28ms count=13041
+    http_req_failed................: 0.00%  0 out of 13623
+      { scenario:crud }............: 0.00%  0 out of 13041
+    http_reqs......................: 13623  404.731444/s
+
+    EXECUTION
+    iteration_duration.............: avg=161.83ms min=7.47ms med=160.19ms max=335.49ms p(90)=283.54ms p(95)=296.83ms p(99)=308.2ms count=1863 
+    iterations.....................: 1863   55.348652/s
+    vus............................: 10     min=0          max=10
+    vus_max........................: 10     min=10         max=10
+
+    NETWORK
+    data_received..................: 11 MB  311 kB/s
+    data_sent......................: 5.6 MB 167 kB/s
+
+
+
