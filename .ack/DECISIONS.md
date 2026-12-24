@@ -27,3 +27,4 @@
 - D-021 (2026-12-24, user): Moved to GitHub Issues. The repo was made private by the user. gh uses a fine-grained token limited to this repo (Issues and Contents RW, 30-day expiry). Created 8 milestones and issues #1–#13 (tasks #1–#9, bugs #10–#13). Overrides D-015.
 - D-022 (2026-12-24, user): The Docker engine works now (`docker run alpine echo hi` → hi). Compose and k3d runtime verification resume (resolves the D-019 blocker).
 - D-023 (2026-12-24, default): BUG-2-1 fix: SQLite pool capped at 8 connections, synchronous=NORMAL. No `_txlock=immediate`, because the modernc driver would make every list read take the write lock. Breakpoint (400 VUs, cache off): 494 → 0 errors, write p95 2157 → 155 ms. deploy.sh imports only the built images; the node pulls valkey itself. Compose and k3d persistence verified (developer-1).
+- D-024 (2026-12-24, user): Gate 2 approved. T-001…T-008 DONE. Final QA R3 PASS.
