@@ -160,6 +160,7 @@ func TestHTTPUnauthorized(t *testing.T) {
 	routes := []struct{ method, path, body string }{
 		{"POST", "/v1/todos", `{"title":"x"}`},
 		{"POST", "/v1/todos", `{"title":`}, // malformed body still gets 401 first
+		{"POST", "/v1/todos", `{"title":"x"} trailing`},
 		{"GET", "/v1/todos", ""},
 		{"GET", "/v1/todos?page=abc", ""},
 		{"GET", path, ""},
@@ -199,6 +200,10 @@ func TestHTTPValidation(t *testing.T) {
 		{"POST", "/v1/todos", `{"title":123}`},
 		{"POST", "/v1/todos", `{"title":"` + strings.Repeat("a", 201) + `"}`},
 		{"POST", "/v1/todos", `{"title":"t","description":"` + strings.Repeat("d", 2001) + `"}`},
+		{"POST", "/v1/todos", `{"title":"x"} trailing`}, // BUG-1-2: trailing data
+		{"POST", "/v1/todos", `{"title":"x"}{}`},
+		{"PATCH", path, `{"title":"y"}garbage`},
+		{"PATCH", path, `{"title":"y"} {"title":"z"}`},
 		{"PATCH", path, `{"title":""}`},
 		{"PATCH", path, `{"title":`},
 		{"PATCH", path, `{}`},
@@ -229,6 +234,81 @@ func TestHTTPValidation(t *testing.T) {
 	api.do("GET", path, alice, "", &got)
 	if got.Title != "Keep" {
 		t.Errorf("todo changed by invalid requests: %+v", got)
+	}
+	var page Page
+	api.do("GET", "/v1/todos", alice, "", &page)
+	if page.Total != 1 {
+		t.Errorf("invalid requests created todos: total = %d, want 1", page.Total)
+	}
+	// Trailing whitespace is not trailing data.
+	if st, _ := api.do("POST", "/v1/todos", alice, "{\"title\":\"ok\"} \n", nil); st != 201 {
+		t.Errorf("trailing whitespace: %d, want 201", st)
+	}
+}
+
+// BUG-1-4: unrouted paths and wrong methods answer with the JSON error body.
+func TestHTTPUnroutedJSON(t *testing.T) {
+	repo := SQLRepository{DB: newTestDB(t)}
+	mux := NewHTTPHandler(MakeEndpoints(NewService(repo, nil), authjwt.Verifier{Secret: testSecret}),
+		map[string]func(context.Context) error{"sqlite": repo.DB.PingContext},
+		slog.New(slog.NewTextHandler(io.Discard, nil)))
+	MountDocs(mux)
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	cases := []struct {
+		method, path string
+		status       int
+		code, allow  string
+	}{
+		{"GET", "/v1/nope", 404, "not_found", ""},
+		{"GET", "/", 404, "not_found", ""},
+		{"GET", "/v1/todos/", 404, "not_found", ""},
+		{"PUT", "/v1/todos/1", 405, "method_not_allowed", "DELETE, GET, HEAD, PATCH"},
+		{"DELETE", "/v1/todos", 405, "method_not_allowed", "GET, HEAD, POST"},
+		{"POST", "/healthz", 405, "method_not_allowed", "GET, HEAD"},
+		{"POST", "/docs", 405, "method_not_allowed", "GET, HEAD"},
+		{"DELETE", "/docs/openapi.yaml", 405, "method_not_allowed", "GET, HEAD"},
+	}
+	for _, c := range cases {
+		req, _ := http.NewRequest(c.method, srv.URL+c.path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var body struct {
+			Error struct{ Code, Message string } `json:"error"`
+		}
+		err = json.NewDecoder(resp.Body).Decode(&body)
+		resp.Body.Close()
+		if err != nil {
+			t.Errorf("%s %s: non-JSON body: %v", c.method, c.path, err)
+			continue
+		}
+		if resp.StatusCode != c.status || body.Error.Code != c.code {
+			t.Errorf("%s %s: %d %s, want %d %s", c.method, c.path, resp.StatusCode, body.Error.Code, c.status, c.code)
+		}
+		if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+			t.Errorf("%s %s: content-type %q", c.method, c.path, ct)
+		}
+		if got := resp.Header.Get("Allow"); got != c.allow {
+			t.Errorf("%s %s: Allow %q, want %q", c.method, c.path, got, c.allow)
+		}
+		want := map[int]string{404: "route not found", 405: "method not allowed"}[c.status]
+		if body.Error.Message != want {
+			t.Errorf("%s %s: message %q, want %q", c.method, c.path, body.Error.Message, want)
+		}
+	}
+	// Routed requests are unaffected.
+	for _, path := range []string{"/docs", "/docs/openapi.yaml", "/healthz"} {
+		resp, err := http.Get(srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != 200 {
+			t.Errorf("GET %s: %d, want 200", path, resp.StatusCode)
+		}
 	}
 }
 

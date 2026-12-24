@@ -3,9 +3,12 @@ package todo
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	kithttp "github.com/go-kit/kit/transport/http"
@@ -18,7 +21,8 @@ const maxBodyBytes = 1 << 20
 
 // NewHTTPHandler routes the todo API, /healthz and /readyz. checks are the
 // readiness checks; "sqlite" is required, any other (e.g. "valkey") is only
-// reported. It returns the mux so main can mount more routes (e.g. /docs).
+// reported. Unrouted paths and wrong methods get the JSON error body (404,
+// 405). It returns the mux so main can mount more routes (e.g. /docs).
 func NewHTTPHandler(eps Endpoints, checks map[string]func(context.Context) error, log *slog.Logger) *http.ServeMux {
 	opts := []kithttp.ServerOption{
 		kithttp.ServerErrorEncoder(httpx.EncodeError),
@@ -33,7 +37,36 @@ func NewHTTPHandler(eps Endpoints, checks map[string]func(context.Context) error
 	mux.Handle("DELETE /v1/todos/{id}", kithttp.NewServer(eps.Delete, decodeID, httpx.EncodeJSON, opts...))
 	mux.Handle("GET /healthz", httpx.Health())
 	mux.Handle("GET /readyz", httpx.Ready(checks, "sqlite"))
+	mux.Handle("/", notRouted(mux))
 	return mux
+}
+
+// probeMethods are tried, in this order, to build the Allow header of a 405.
+var probeMethods = []string{"DELETE", "GET", "HEAD", "PATCH", "POST", "PUT"}
+
+// notRouted handles every request no other route matches (it is mounted at
+// "/") with the JSON error body: 405 with an Allow header when the path has
+// routes for other methods, otherwise 404. It looks routes up in mux at
+// request time, so routes mounted later (e.g. /docs) count too.
+func notRouted(mux *http.ServeMux) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var allow []string
+		probe := r.Clone(r.Context())
+		for _, m := range probeMethods {
+			probe.Method = m
+			if _, pattern := mux.Handler(probe); pattern != "/" {
+				allow = append(allow, m)
+			}
+		}
+		if len(allow) == 0 {
+			httpx.EncodeError(r.Context(), httpx.NotFound("route not found"), w)
+			return
+		}
+		w.Header().Set("Allow", strings.Join(allow, ", "))
+		httpx.EncodeError(r.Context(), &httpx.Error{
+			Status: http.StatusMethodNotAllowed, Code: "method_not_allowed", Message: "method not allowed",
+		}, w)
+	}
 }
 
 // Decoders never fail: invalid input becomes an invalidRequest, which the
@@ -43,8 +76,11 @@ func invalid(msg string) (any, error) {
 	return invalidRequest{httpx.Validation(msg)}, nil
 }
 
+// decodeJSON decodes exactly one JSON value; trailing data other than
+// whitespace makes the body malformed.
 func decodeJSON(r *http.Request, dst any) bool {
-	return json.NewDecoder(http.MaxBytesReader(nil, r.Body, maxBodyBytes)).Decode(dst) == nil
+	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, maxBodyBytes))
+	return dec.Decode(dst) == nil && errors.Is(dec.Decode(&struct{}{}), io.EOF)
 }
 
 func pathID(r *http.Request) (int64, bool) {
