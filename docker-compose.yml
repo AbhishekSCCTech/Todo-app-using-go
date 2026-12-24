@@ -1,0 +1,76 @@
+# Local stack: auth (8081), todo (8082), valkey (internal only).
+#   docker compose up -d --build     # start
+#   docker compose down              # stop, keep data
+#   docker compose down -v           # stop and delete the SQLite volumes
+# Override the dev secret with: JWT_SECRET=... docker compose up -d
+name: todo-platform
+
+x-jwt: &jwt
+  # Shared by both services: auth signs tokens, todo verifies them locally.
+  JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret-change-me}
+
+services:
+  valkey:
+    image: valkey/valkey:8-alpine
+    # Pure cache: no RDB/AOF persistence.
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  auth:
+    build:
+      context: .
+      dockerfile: deployments/docker/auth.Dockerfile
+    image: todo-platform/auth:dev
+    environment:
+      <<: *jwt
+      AUTH_ADDR: ":8081"
+      AUTH_DB_PATH: /data/auth.db
+      JWT_TTL: ${JWT_TTL:-1h}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "8081:8081"
+    volumes:
+      - auth-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  todo:
+    build:
+      context: .
+      dockerfile: deployments/docker/todo.Dockerfile
+    image: todo-platform/todo:dev
+    environment:
+      <<: *jwt
+      TODO_ADDR: ":8082"
+      TODO_DB_PATH: /data/todo.db
+      VALKEY_ADDR: valkey:6379
+      CACHE_TTL: ${CACHE_TTL:-5m}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "8082:8082"
+    volumes:
+      - todo-data:/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  auth-data:
+  todo-data:

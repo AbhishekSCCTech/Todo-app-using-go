@@ -1,0 +1,13 @@
+# kubectl apply -k deployments/kubernetes
+# The Secret "todo-platform-secrets" is NOT listed here: scripts/deploy.sh
+# creates it with a random JWT_SECRET (see secret.example.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: todo-platform
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - valkey.yaml
+  - auth.yaml
+  - todo.yaml

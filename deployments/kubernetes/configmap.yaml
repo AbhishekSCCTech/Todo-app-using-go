@@ -1,0 +1,16 @@
+# Non-secret configuration shared by auth and todo (consumed via envFrom).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-platform-config
+  labels:
+    app.kubernetes.io/part-of: todo-platform
+data:
+  AUTH_ADDR: ":8081"
+  AUTH_DB_PATH: /data/auth.db
+  JWT_TTL: 1h
+  TODO_ADDR: ":8082"
+  TODO_DB_PATH: /data/todo.db
+  VALKEY_ADDR: valkey:6379
+  CACHE_TTL: 5m
+  LOG_LEVEL: info

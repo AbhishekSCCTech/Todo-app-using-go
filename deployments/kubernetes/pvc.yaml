@@ -1,0 +1,29 @@
+# One volume per service database (database-per-service). k3d ships the
+# local-path provisioner; ReadWriteOnce = mountable by a single node.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: auth-data
+  labels:
+    app.kubernetes.io/name: auth
+    app.kubernetes.io/part-of: todo-platform
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 256Mi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: todo-data
+  labels:
+    app.kubernetes.io/name: todo
+    app.kubernetes.io/part-of: todo-platform
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 256Mi

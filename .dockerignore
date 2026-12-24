@@ -1,0 +1,24 @@
+# Keep the build context small and free of local state and secrets.
+.git
+.gitignore
+.gitattributes
+.claude
+.ack
+.vscode
+.idea
+.env
+.env.*
+data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+load-tests
+tests
+deployments
+scripts
+docker-compose.yml
+Makefile
+*.md
+# docs/api is compiled in (go:embed openapi.yaml); the rest of docs is not needed.
+docs
+!docs/api

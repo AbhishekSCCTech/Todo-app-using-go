@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo
+  labels:
+    app.kubernetes.io/name: todo
+    app.kubernetes.io/part-of: todo-platform
+spec:
+  # SQLite is a single-writer, file-based database on a ReadWriteOnce volume:
+  # exactly one pod may own it. Recreate stops the old pod before the new one
+  # starts, so two pods never open the same database file during a rollout.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: todo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: todo
+        app.kubernetes.io/part-of: todo-platform
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: todo
+          image: todo-platform/todo:dev
+          imagePullPolicy: IfNotPresent # image is imported with `k3d image import`
+          ports:
+            - name: http
+              containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: todo-platform-config
+            - secretRef:
+                name: todo-platform-secrets
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: todo-data
+        - name: tmp
+          emptyDir: {}
+---
+# NodePort so k3d can publish it on the host (localhost:8082 -> nodePort 30082).
+# In-cluster clients use the ClusterIP name todo:8082.
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo
+  labels:
+    app.kubernetes.io/name: todo
+    app.kubernetes.io/part-of: todo-platform
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: todo
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+      nodePort: 30082
