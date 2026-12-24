@@ -1,0 +1,2 @@
+# Hook scripts run in bash and must keep LF endings, even with core.autocrlf=true.
+*.sh text eol=lf
