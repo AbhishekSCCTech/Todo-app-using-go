@@ -1,0 +1,145 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="arch" name="1. Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Todo Platform: deployment architecture (local Kubernetes, k3d)" style="text;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="0" width="800" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster" value="k3d cluster  ·  namespace: todo-platform" style="rounded=1;arcSize=3;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="230" y="50" width="940" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="User&#xa;(browser · Swagger UI&#xa;curl · k6)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="270" width="50" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="authsvc" value="Service: auth&#xa;NodePort 30081 → 8081" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="260" y="125" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="authpod" value="auth-service (Go + go-kit)&#xa;register · login · me · validate&#xa;bcrypt passwords · issues JWT" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="480" y="110" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="authdb" value="auth.db (SQLite)&#xa;table: users&#xa;PVC: auth-data" style="shape=cylinder3;boundedLbl=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="770" y="105" width="160" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="todosvc" value="Service: todo&#xa;NodePort 30082 → 8082" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="260" y="335" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="todopod" value="todo-service (Go + go-kit)&#xa;create · list · get · update · delete&#xa;pagination · filter · sort&#xa;JWT check · Swagger UI at /docs" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="480" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="tododb" value="todo.db (SQLite)&#xa;tables: todos, todo_events&#xa;PVC: todo-data" style="shape=cylinder3;boundedLbl=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="770" y="310" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="valkey" value="Valkey 8 (cache)&#xa;Service: valkey:6379&#xa;TTL 5 min · volatile-lru" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="480" y="490" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="config" value="Configuration (envFrom)&#xa;ConfigMap: addresses, DB paths, TTLs&#xa;Secret: JWT_SECRET (random)" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="110" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pods" value="Every pod has&#xa;• /healthz liveness probe&#xa;• /readyz readiness probe&#xa;• CPU / memory limits&#xa;• non-root user&#xa;• 1 replica (SQLite = 1 writer)" style="rounded=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="310" width="190" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Green = Go service · Purple = SQLite database (permanent) · Red = Valkey cache (temporary) · Yellow = Kubernetes Service" style="text;fontSize=11;fontColor=#555555;align=left;" vertex="1" parent="1">
+          <mxGeometry x="230" y="620" width="940" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="localhost:8081&#xa;register / login → JWT" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeWidth=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="user" target="authsvc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="localhost:8082&#xa;Authorization: Bearer JWT" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeWidth=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="user" target="todosvc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;" edge="1" parent="1" source="authsvc" target="authpod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="SQL (WAL)" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="authpod" target="authdb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;" edge="1" parent="1" source="todosvc" target="todopod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="SQL transactions" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="todopod" target="tododb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="cache read / invalidate&#xa;(fail-open if down)" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="todopod" target="valkey">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="same JWT secret: todo verifies tokens itself&#xa;(no network call to auth)" style="dashed=1;endArrow=none;strokeColor=#82b366;labelBackgroundColor=#f5f5f5;fontColor=#4d7a3a;" edge="1" parent="1" source="authpod" target="todopod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flow" name="2. User flow">
+    <mxGraphModel dx="1200" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t" value="How a user uses the Todo Platform" style="text;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="0" width="600" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="s0" value="Open Swagger UI&#xa;http://localhost:8082/docs" style="ellipse;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="170" y="50" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="1. Register&#xa;POST /v1/auth/register" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="170" y="140" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="Email already&#xa;used?" style="rhombus;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="190" y="215" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="x1" value="409 email_taken&#xa;use another email" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="500" y="225" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="2. Log in&#xa;POST /v1/auth/login → 200 + JWT token" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="170" y="325" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="3. Click Authorize&#xa;paste the token" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="170" y="405" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="4. Use todos&#xa;create · list · get · update / complete · delete" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="170" y="485" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="Token valid&#xa;and not expired?" style="rhombus;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="190" y="570" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="x2" value="401 unauthorized&#xa;log in again" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="500" y="580" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="Input valid?&#xa;(e.g. title 1–200 chars)" style="rhombus;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="190" y="680" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="x3" value="400 validation_failed&#xa;fix the request" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="500" y="690" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="Todo belongs&#xa;to this user?" style="rhombus;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="190" y="790" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="x4" value="404 not_found&#xa;other users' todos are hidden" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="500" y="800" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="Success&#xa;201 created · 200 OK · 204 deleted" style="ellipse;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="170" y="900" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="Behind the scenes&#xa;• Reads come from the Valkey cache when possible&#xa;• Writes are saved in SQLite in one transaction&#xa;  (todo + history together)&#xa;• After every write, the user's cache is cleared,&#xa;  so the next read is always fresh" style="shape=note;size=14;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="500" y="880" width="330" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" style="endArrow=block;" edge="1" parent="1" source="s0" target="s1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f2" style="endArrow=block;" edge="1" parent="1" source="s1" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3" value="yes" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="x1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3b" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" edge="1" parent="1" source="x1" target="s1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="600" y="165" /></Array></mxGeometry></mxCell>
+        <mxCell id="f4" value="no → 201 account created" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="s2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f5" style="endArrow=block;" edge="1" parent="1" source="s2" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f6" style="endArrow=block;" edge="1" parent="1" source="s3" target="s4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f7" style="endArrow=block;" edge="1" parent="1" source="s4" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8" value="no" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="x2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8b" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" edge="1" parent="1" source="x2" target="s2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="610" /><mxPoint x="760" y="350" /></Array></mxGeometry></mxCell>
+        <mxCell id="f9" value="yes" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f10" value="no" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d3" target="x3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f11" value="yes" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d3" target="d4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f12" value="no" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d4" target="x4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f13" value="yes" style="endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d4" target="s5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f14" value="next action" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="s5" target="s4"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="110" y="930" /><mxPoint x="110" y="512" /></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
