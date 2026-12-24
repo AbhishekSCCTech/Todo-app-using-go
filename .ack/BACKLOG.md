@@ -7,8 +7,8 @@
 
 | ID | Status | Owner | Round | Task | Files owned | Depends on | AC |
 |----|--------|-------|-------|------|-------------|------------|----|
-| T-001 | APPROVED | developer-1 | 1 | Shared infra: config, slog logger, SQLite open (WAL, FK, busy_timeout) + migration runner, JWT issue/verify + go-kit auth middleware, JSON error/health helpers | `pkg/**` | M0 | AC-005, AC-006, AC-020 |
-| T-002 | APPROVED | developer-2 | 1 | Requirements docs + Gherkin: user stories, acceptance criteria, business rules, `.feature` files for every feature | `docs/requirements/**`, `docs/gherkin/**` | M0 | all (docs) |
+| T-001 | IN_PROGRESS | developer-1 | 1 | Shared infra: config, slog logger, SQLite open (WAL, FK, busy_timeout) + migration runner, JWT issue/verify + go-kit auth middleware, JSON error/health helpers | `pkg/**` | M0 | AC-005, AC-006, AC-020 |
+| T-002 | IN_PROGRESS | developer-2 | 1 | Requirements docs + Gherkin: user stories, acceptance criteria, business rules, `.feature` files for every feature | `docs/requirements/**`, `docs/gherkin/**` | M0 | all (docs) |
 | T-003 | APPROVED | developer-1 | 2 | Auth service (go-kit): users schema + migration, register, login, me, validate, health; unit + SQLite integration tests | `services/auth/**` | T-001 | AC-001…AC-007 |
 | T-004 | APPROVED | developer-2 | 2 | Todo service (go-kit): todos + todo_events schema + migrations, CRUD, completion, pagination/filter/sort, user isolation, transactions, Valkey cache + invalidation + fail-open; unit + SQLite/miniredis integration tests | `services/todo/**` | T-001 | AC-008…AC-019 |
 | T-005 | APPROVED | developer-1 | 3 | DevOps: 2 Dockerfiles, docker-compose, k3d manifests (Deploy, Svc, ConfigMap, Secret, PVC, Valkey, probes, resources), deploy/teardown scripts, Makefile | `deployments/**`, `scripts/**`, `docker-compose.yml`, `Makefile`, `.dockerignore` | T-003, T-004 | AC-021, AC-022 |
