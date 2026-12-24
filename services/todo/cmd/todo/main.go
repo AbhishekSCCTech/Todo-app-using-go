@@ -64,6 +64,7 @@ func main() {
 	svc := todo.NewService(todo.SQLRepository{DB: db}, cache)
 	eps := todo.MakeEndpoints(svc, authjwt.Verifier{Secret: secret})
 	h := todo.NewHTTPHandler(eps, checks, log)
+	todo.MountDocs(h)
 
 	if err := server.Run(ctx, addr, httpx.CORS(todo.LogRequests(log, h)), log); err != nil {
 		log.Error("server failed", "err", err)

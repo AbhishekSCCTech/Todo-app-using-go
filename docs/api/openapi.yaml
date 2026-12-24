@@ -1,0 +1,958 @@
+openapi: 3.0.3
+info:
+  title: Todo Platform API
+  version: 1.0.0
+  description: |
+    Two Go-Kit microservices, each with its own SQLite database:
+
+    | Service | Default URL | Owns |
+    |---|---|---|
+    | **auth** | `http://localhost:8081` | users (`auth.db`): registration, login, JWT issuing, token introspection |
+    | **todo** | `http://localhost:8082` | todos and their change history (`todo.db`), Valkey read cache, this Swagger UI |
+
+    Every operation below declares its own `servers`, so **Try it out** calls the
+    right service. `/healthz` and `/readyz` exist on both services: pick the
+    service in the operation's server dropdown.
+
+    ## Authentication
+    1. `POST /v1/auth/register` with an email and password.
+    2. `POST /v1/auth/login` with the same credentials. Copy `access_token`.
+    3. Click **Authorize** and paste the token (without the `Bearer ` prefix).
+
+    Tokens are HS256 JWTs with the claims `sub` (user id), `email`,
+    `iss = "todo-platform-auth"`, `iat` and `exp` (lifetime `JWT_TTL`, default 1h).
+    The todo service verifies tokens locally with the shared secret; it never
+    calls the auth service. There is no logout or revocation: a token is valid
+    until `exp`. A missing header, a scheme other than `Bearer`
+    (case-insensitive), a malformed token, a bad signature, an algorithm other
+    than HS256, a wrong issuer or an expired token all return
+    `401 unauthorized`.
+
+    ## Conventions
+    - Request and response bodies are JSON (`Content-Type: application/json`).
+      A body must be exactly one JSON value: trailing data after it (other
+      than whitespace) is malformed. Unknown request fields are ignored.
+      Request bodies are limited to 1 MiB.
+    - IDs are integers (int64).
+    - Every non-2xx response has the body
+      `{"error":{"code":"...","message":"..."}}` with one of these codes:
+      `validation_failed` 400, `unauthorized` 401, `invalid_credentials` 401,
+      `not_found` 404, `method_not_allowed` 405, `email_taken` 409,
+      `internal_error` 500. A 500 never exposes internal details.
+    - On every `/v1/todos*` route the token is checked **before** the input:
+      a request without a valid token gets `401` even if it is also malformed.
+    - A todo that does not exist and a todo of another user are
+      indistinguishable: both return `404 not_found` with the same body.
+    - Todo timestamps are RFC 3339 in UTC with exactly nine fractional digits
+      (`2026-12-24T10:15:30.123456789Z`). The fixed width makes text order equal
+      time order. User `created_at` (auth) is RFC 3339 in UTC with up to nine
+      fractional digits (trailing zeros are dropped).
+    - Reads of todos may be served from the Valkey cache. The cache is
+      transparent: every create, update or delete invalidates all cached data
+      of that user before the response is sent, and if Valkey is down the
+      service reads from SQLite (fail-open).
+    - Routing errors, on both services and before any token check: an
+      unknown path returns `404 {"error":{"code":"not_found","message":"route not found"}}`;
+      a known path with a method it does not support returns
+      `405 {"error":{"code":"method_not_allowed","message":"method not allowed"}}`
+      with an `Allow` header listing the supported methods (e.g.
+      `GET, HEAD` for a GET-only path; every GET route also answers HEAD).
+      These are not repeated under each operation; see the `RouteNotFound`
+      and `MethodNotAllowed` responses in the components.
+    - CORS is open (`Access-Control-Allow-Origin: *`, headers `Authorization`
+      and `Content-Type`, methods `GET, POST, PATCH, DELETE, OPTIONS`); every
+      `OPTIONS` preflight returns `204`.
+servers:
+  - url: http://localhost:8082
+    description: todo service
+tags:
+  - name: auth
+    description: Registration, login and token introspection (auth service, port 8081).
+  - name: todos
+    description: Per-user todo management (todo service, port 8082). Every route requires a Bearer token.
+  - name: ops
+    description: Liveness, readiness and API documentation.
+
+paths:
+  /v1/auth/register:
+    servers:
+      - url: http://localhost:8081
+        description: auth service
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Register a new user
+      description: |
+        Creates an account. The email is trimmed and lower-cased **before**
+        validation and storage, so `" Alice@Example.COM "` is stored as
+        `alice@example.com`. Emails are unique case-insensitively.
+
+        Rules:
+        - `email` must be a plain email address (no display name such as
+          `Alice <alice@example.com>`).
+        - `password` must be **8 to 72 bytes** in UTF-8 (72 bytes is the bcrypt
+          input limit; a multi-byte character counts as several bytes). It is
+          stored only as a bcrypt hash and never returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+            examples:
+              valid:
+                summary: Valid registration
+                value: {email: alice@example.com, password: s3cret-pass}
+      responses:
+        '201':
+          description: User created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example: {id: 1, email: alice@example.com, created_at: '2026-12-24T10:15:30.123456789Z'}
+        '400':
+          description: Malformed JSON body, invalid email, or password not 8–72 bytes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                malformed_json:
+                  summary: Body is not one valid JSON object (syntax error, wrong field type or trailing data)
+                  value: {error: {code: validation_failed, message: malformed JSON body}}
+                invalid_email:
+                  summary: Email is missing or not a valid address
+                  value: {error: {code: validation_failed, message: email is invalid}}
+                bad_password:
+                  summary: Password shorter than 8 or longer than 72 bytes
+                  value: {error: {code: validation_failed, message: password must be 8 to 72 bytes}}
+        '409':
+          description: The email is already registered (compared case-insensitively). The existing account is unchanged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {error: {code: email_taken, message: email is already registered}}
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/auth/login:
+    servers:
+      - url: http://localhost:8081
+        description: auth service
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Log in and receive an access token
+      description: |
+        Checks the credentials and issues an HS256 JWT. The email is trimmed
+        and lower-cased before the lookup. The input is not validated beyond
+        JSON decoding: a wrong password, an unknown email, or an email or
+        password that could never be registered all return the same
+        `401 invalid_credentials` with the same message, and both failures cost
+        one bcrypt comparison, so the response does not reveal whether the
+        email exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+            examples:
+              valid:
+                summary: Valid login
+                value: {email: alice@example.com, password: s3cret-pass}
+      responses:
+        '200':
+          description: 'Credentials are valid. Send `access_token` as `Authorization: Bearer <access_token>`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+              example:
+                access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwiaXNzIjoidG9kby1wbGF0Zm9ybS1hdXRoIiwic3ViIjoiMSJ9.c2lnbmF0dXJl
+                token_type: Bearer
+                expires_in: 3600
+        '400':
+          description: Malformed JSON body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {error: {code: validation_failed, message: malformed JSON body}}
+        '401':
+          description: Wrong password or unknown email (same body for both).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {error: {code: invalid_credentials, message: invalid email or password}}
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/auth/me:
+    servers:
+      - url: http://localhost:8081
+        description: auth service
+    get:
+      tags: [auth]
+      operationId: me
+      summary: Get the current user
+      description: Returns the user identified by the token's `sub`, read from `auth.db`. A valid token whose user no longer exists also returns 401.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example: {id: 1, email: alice@example.com, created_at: '2026-12-24T10:15:30.123456789Z'}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/auth/validate:
+    servers:
+      - url: http://localhost:8081
+        description: auth service
+    get:
+      tags: [auth]
+      operationId: validateToken
+      summary: Validate a token
+      description: |
+        Verifies the token (signature, HS256, issuer, expiry) and returns its
+        identity claims. Stateless: it does not read the database. Intended for
+        other clients; the todo service validates tokens locally instead.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The token is valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Validate'
+              example: {user_id: 1, email: alice@example.com}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v1/todos:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+    post:
+      tags: [todos]
+      operationId: createTodo
+      summary: Create a todo
+      description: |
+        Creates a todo owned by the token's user (`user_id` cannot be set by
+        the client; a `user_id` field in the body is ignored). The new todo has
+        `completed=false`, `completed_at=null` and `created_at = updated_at`.
+        A `created` event is written to the change history in the same
+        transaction.
+
+        Rules:
+        - `title` is required. Leading and trailing whitespace is trimmed; the
+          trimmed title must be 1–200 characters (Unicode code points).
+        - `description` is optional (absent or `null` = empty string), at most
+          2000 characters, and is stored as sent (not trimmed).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+            examples:
+              full:
+                summary: Title and description
+                value: {title: Buy milk, description: '2 litres, semi-skimmed'}
+              title_only:
+                summary: Title only
+                value: {title: Call the plumber}
+      responses:
+        '201':
+          description: Todo created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+              example:
+                id: 42
+                user_id: 1
+                title: Buy milk
+                description: 2 litres, semi-skimmed
+                completed: false
+                completed_at: null
+                created_at: '2026-12-24T10:15:30.123456789Z'
+                updated_at: '2026-12-24T10:15:30.123456789Z'
+        '400':
+          description: Malformed JSON body, missing or invalid title, or description too long.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                malformed_json:
+                  summary: Body is not one valid JSON object (syntax error, wrong field type or trailing data)
+                  value: {error: {code: validation_failed, message: malformed JSON body}}
+                title_required:
+                  summary: Title missing, empty or whitespace only
+                  value: {error: {code: validation_failed, message: title is required}}
+                title_too_long:
+                  summary: Trimmed title longer than 200 characters
+                  value: {error: {code: validation_failed, message: title must be at most 200 characters}}
+                description_too_long:
+                  summary: Description longer than 2000 characters
+                  value: {error: {code: validation_failed, message: description must be at most 2000 characters}}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags: [todos]
+      operationId: listTodos
+      summary: List the caller's todos
+      description: |
+        Returns one page of the caller's todos (never another user's), filtered
+        and sorted. Filters combine with AND. `total` counts all matching todos
+        across pages; a page past the last one returns `items: []` with the
+        correct `total`. An absent or empty query parameter takes its default;
+        unknown parameters are ignored.
+
+        Sorting: a leading `-` means descending. `title` sorts
+        case-insensitively. `id` breaks ties in the same direction for every
+        sort, so pages never overlap or skip items.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Completed'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: One page of todos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoPage'
+              examples:
+                page:
+                  summary: First page
+                  value:
+                    items:
+                      - id: 43
+                        user_id: 1
+                        title: Call the plumber
+                        description: ''
+                        completed: true
+                        completed_at: '2026-12-24T11:00:00.000000000Z'
+                        created_at: '2026-12-24T10:20:00.500000000Z'
+                        updated_at: '2026-12-24T11:00:00.000000000Z'
+                      - id: 42
+                        user_id: 1
+                        title: Buy milk
+                        description: 2 litres, semi-skimmed
+                        completed: false
+                        completed_at: null
+                        created_at: '2026-12-24T10:15:30.123456789Z'
+                        updated_at: '2026-12-24T10:15:30.123456789Z'
+                    page: 1
+                    page_size: 20
+                    total: 2
+                past_last_page:
+                  summary: Page past the last one
+                  value: {items: [], page: 9, page_size: 20, total: 2}
+        '400':
+          description: A query parameter is not a number, out of range, or not an allowed value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                page_not_integer:
+                  summary: page=abc
+                  value: {error: {code: validation_failed, message: page must be an integer}}
+                page_too_small:
+                  summary: page=0
+                  value: {error: {code: validation_failed, message: page must be at least 1}}
+                page_size_not_integer:
+                  summary: page_size=abc
+                  value: {error: {code: validation_failed, message: page_size must be an integer}}
+                page_size_out_of_range:
+                  summary: page_size=0 or page_size=101
+                  value: {error: {code: validation_failed, message: page_size must be between 1 and 100}}
+                completed_invalid:
+                  summary: completed=maybe
+                  value: {error: {code: validation_failed, message: completed must be true or false}}
+                sort_invalid:
+                  summary: sort=priority
+                  value: {error: {code: validation_failed, message: 'sort must be one of created_at, -created_at, title, -title, updated_at, -updated_at'}}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/todos/{id}:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+    parameters:
+      - $ref: '#/components/parameters/TodoID'
+    get:
+      tags: [todos]
+      operationId: getTodo
+      summary: Get one todo
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The todo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+              example:
+                id: 42
+                user_id: 1
+                title: Buy milk
+                description: 2 litres, semi-skimmed
+                completed: false
+                completed_at: null
+                created_at: '2026-12-24T10:15:30.123456789Z'
+                updated_at: '2026-12-24T10:15:30.123456789Z'
+        '400':
+          $ref: '#/components/responses/InvalidID'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [todos]
+      operationId: updateTodo
+      summary: Update a todo (partial) or mark it complete or incomplete
+      description: |
+        Partial update: a field that is absent or `null` stays unchanged; at
+        least one field is required. The same title and description rules as
+        on create apply. `id`, `user_id` and `created_at` never change.
+        Every successful PATCH sets `updated_at` to now and writes one change
+        event in the same transaction.
+
+        Completion (`completed_at` is null if and only if `completed` is false):
+        - `completed: true` sets `completed_at` to now; if the todo is already
+          complete the original `completed_at` is kept.
+        - `completed: false` sets `completed_at` to `null`.
+
+        The event is `completed` or `reopened` when `completed` is present,
+        otherwise `updated`. Input is validated before the todo is looked up,
+        so an invalid body on a missing todo returns 400, not 404.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoPatch'
+            examples:
+              complete:
+                summary: Mark complete
+                value: {completed: true}
+              reopen:
+                summary: Mark incomplete
+                value: {completed: false}
+              rename:
+                summary: Change title and description
+                value: {title: Buy oat milk, description: 1 litre}
+      responses:
+        '200':
+          description: The updated todo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+              example:
+                id: 42
+                user_id: 1
+                title: Buy milk
+                description: 2 litres, semi-skimmed
+                completed: true
+                completed_at: '2026-12-24T12:00:00.250000000Z'
+                created_at: '2026-12-24T10:15:30.123456789Z'
+                updated_at: '2026-12-24T12:00:00.250000000Z'
+        '400':
+          description: Invalid id, malformed JSON body, empty patch, invalid title or description too long.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_id:
+                  summary: Non-numeric id
+                  value: {error: {code: validation_failed, message: id must be an integer}}
+                malformed_json:
+                  summary: Body is not one valid JSON object (syntax error, wrong field type or trailing data)
+                  value: {error: {code: validation_failed, message: malformed JSON body}}
+                empty_patch:
+                  summary: No field given (e.g. {})
+                  value: {error: {code: validation_failed, message: 'at least one of title, description, completed is required'}}
+                title_required:
+                  summary: Title empty or whitespace only
+                  value: {error: {code: validation_failed, message: title is required}}
+                title_too_long:
+                  summary: Trimmed title longer than 200 characters
+                  value: {error: {code: validation_failed, message: title must be at most 200 characters}}
+                description_too_long:
+                  summary: Description longer than 2000 characters
+                  value: {error: {code: validation_failed, message: description must be at most 2000 characters}}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [todos]
+      operationId: deleteTodo
+      summary: Delete a todo
+      description: Deletes the todo and, atomically in the same transaction, its whole change history (`ON DELETE CASCADE`). A second delete of the same id returns 404.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted. No body.
+        '400':
+          $ref: '#/components/responses/InvalidID'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /healthz:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+      - url: http://localhost:8081
+        description: auth service
+    get:
+      tags: [ops]
+      operationId: healthz
+      summary: Liveness probe (both services)
+      description: Returns 200 while the process runs. It checks no dependency.
+      responses:
+        '200':
+          description: The process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example: {status: ok}
+
+  /readyz:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+      - url: http://localhost:8081
+        description: auth service
+    get:
+      tags: [ops]
+      operationId: readyz
+      summary: Readiness probe (both services)
+      description: |
+        Runs every dependency check and reports each as `ok` or `down`.
+        - auth: `sqlite` (required).
+        - todo: `sqlite` (required) and `valkey` (reported only; present when
+          the cache is enabled, i.e. `VALKEY_ADDR` is not empty). Valkey being
+          down never makes the todo service unready, because it is fail-open.
+      responses:
+        '200':
+          description: All required checks pass.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ready'
+              examples:
+                todo_ready:
+                  summary: todo service, cache up
+                  value: {status: ready, checks: {sqlite: ok, valkey: ok}}
+                todo_ready_cache_down:
+                  summary: todo service, Valkey down (still ready)
+                  value: {status: ready, checks: {sqlite: ok, valkey: down}}
+                auth_ready:
+                  summary: auth service
+                  value: {status: ready, checks: {sqlite: ok}}
+        '503':
+          description: The service's SQLite database is unreachable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ready'
+              example: {status: not_ready, checks: {sqlite: down, valkey: ok}}
+
+  /docs:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+    get:
+      tags: [ops]
+      operationId: swaggerUI
+      summary: Swagger UI (this page)
+      description: HTML page that loads Swagger UI from a CDN and renders `/docs/openapi.yaml`. Public.
+      responses:
+        '200':
+          description: The Swagger UI HTML page.
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /docs/openapi.yaml:
+    servers:
+      - url: http://localhost:8082
+        description: todo service
+    get:
+      tags: [ops]
+      operationId: openapiSpec
+      summary: This OpenAPI document
+      description: The OpenAPI 3 document embedded in the todo binary (`docs/api/openapi.yaml`). Public.
+      responses:
+        '200':
+          description: The OpenAPI document in YAML.
+          content:
+            application/yaml:
+              schema:
+                type: string
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token from `POST /v1/auth/login`, sent as
+        `Authorization: Bearer <access_token>`. HS256, issuer
+        `todo-platform-auth`, lifetime `JWT_TTL` (default 1h).
+
+  parameters:
+    TodoID:
+      name: id
+      in: path
+      required: true
+      description: Todo id. A non-numeric value returns 400; an id that does not exist or belongs to another user returns 404.
+      schema:
+        type: integer
+        format: int64
+      example: 42
+    Page:
+      name: page
+      in: query
+      required: false
+      description: 1-based page number.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      description: Items per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Completed:
+      name: completed
+      in: query
+      required: false
+      description: Only todos in this state. Exactly `true` or `false` (lower case); absent means any state.
+      schema:
+        type: boolean
+    Q:
+      name: q
+      in: query
+      required: false
+      description: |
+        Case-insensitive substring match on title **or** description
+        (case folding covers ASCII letters). `%` and `_` match literally.
+        Absent or empty means no text filter.
+      schema:
+        type: string
+      example: milk
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: |
+        Sort order. A leading `-` means descending. `title` is
+        case-insensitive. `id` breaks ties in the same direction.
+      schema:
+        type: string
+        enum: [created_at, -created_at, title, -title, updated_at, -updated_at]
+        default: -created_at
+
+  responses:
+    Unauthorized:
+      description: Missing, malformed, expired or otherwise invalid Bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: unauthorized, message: missing or invalid token}}
+    NotFound:
+      description: No todo with this id belongs to the caller. Another user's todo returns exactly the same response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: not_found, message: todo not found}}
+    InvalidID:
+      description: The path id is not an integer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: validation_failed, message: id must be an integer}}
+    RouteNotFound:
+      description: No route has this path (any method). Returned by both services.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: not_found, message: route not found}}
+    MethodNotAllowed:
+      description: The path exists but not for this method. Returned by both services.
+      headers:
+        Allow:
+          description: Comma-separated methods the path supports, e.g. `DELETE, GET, HEAD, PATCH`.
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: method_not_allowed, message: method not allowed}}
+    InternalError:
+      description: Unexpected server error (e.g. the database failed). Details are only logged.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {error: {code: internal_error, message: internal server error}}
+
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          description: Trimmed and lower-cased by the server. Unique case-insensitively.
+          example: alice@example.com
+        password:
+          type: string
+          format: password
+          description: 8–72 bytes in UTF-8 (checked on register only).
+          example: s3cret-pass
+
+    User:
+      type: object
+      required: [id, email, created_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        email:
+          type: string
+          format: email
+          description: Normalized (trimmed, lower-case) email.
+          example: alice@example.com
+        created_at:
+          type: string
+          format: date-time
+          description: RFC 3339, UTC, up to nine fractional digits (trailing zeros dropped).
+          example: '2026-12-24T10:15:30.123456789Z'
+
+    Token:
+      type: object
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+          description: HS256 JWT with claims sub, email, iss, iat, exp.
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+          description: Token lifetime in seconds (`JWT_TTL`, default 3600).
+          example: 3600
+
+    Validate:
+      type: object
+      required: [user_id, email]
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: The token's `sub`.
+          example: 1
+        email:
+          type: string
+          format: email
+          description: The token's `email` claim.
+          example: alice@example.com
+
+    Todo:
+      type: object
+      required: [id, user_id, title, description, completed, completed_at, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        user_id:
+          type: integer
+          format: int64
+          description: Owner, always the `sub` of the token that created it.
+          example: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Trimmed, 1–200 characters.
+          example: Buy milk
+        description:
+          type: string
+          maxLength: 2000
+          description: Up to 2000 characters; empty string when not given.
+          example: 2 litres, semi-skimmed
+        completed:
+          type: boolean
+          example: false
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{9}Z$'
+          description: |
+            When the todo was completed; `null` if and only if `completed` is
+            false. Re-completing a completed todo keeps the original value.
+          example: null
+        created_at:
+          type: string
+          format: date-time
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{9}Z$'
+          description: RFC 3339, UTC, exactly nine fractional digits. Never changes.
+          example: '2026-12-24T10:15:30.123456789Z'
+        updated_at:
+          type: string
+          format: date-time
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{9}Z$'
+          description: RFC 3339, UTC, exactly nine fractional digits. Set on create and on every successful PATCH.
+          example: '2026-12-24T10:15:30.123456789Z'
+
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          description: Required. Trimmed; the trimmed value must be 1–200 characters.
+          example: Buy milk
+        description:
+          type: string
+          description: Optional, at most 2000 characters, not trimmed. Absent or null = empty string.
+          example: 2 litres, semi-skimmed
+
+    TodoPatch:
+      type: object
+      minProperties: 1
+      description: At least one field is required. An absent or `null` field stays unchanged.
+      properties:
+        title:
+          type: string
+          description: Trimmed; the trimmed value must be 1–200 characters.
+          example: Buy oat milk
+        description:
+          type: string
+          description: At most 2000 characters, not trimmed. `""` clears it.
+          example: 1 litre
+        completed:
+          type: boolean
+          description: true sets completed_at (kept if already complete); false clears it.
+          example: true
+
+    TodoPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Todo'
+          description: The todos on this page; `[]` past the last page.
+        page:
+          type: integer
+          example: 1
+        page_size:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          description: Number of the caller's todos matching the filters, across all pages.
+          example: 2
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [validation_failed, unauthorized, invalid_credentials, not_found, method_not_allowed, email_taken, internal_error]
+              description: Stable machine-readable code.
+            message:
+              type: string
+              description: Human-readable detail.
+      example: {error: {code: validation_failed, message: title is required}}
+
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+
+    Ready:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        checks:
+          type: object
+          description: One entry per dependency check (`sqlite`; on todo also `valkey` when the cache is enabled).
+          additionalProperties:
+            type: string
+            enum: [ok, down]
