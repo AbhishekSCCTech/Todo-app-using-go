@@ -17,4 +17,9 @@
 Bugs found by QA are added below as `#B<n>` with a link to the test report.
 
 ## Bugs
-_None yet._
+| Bug | Task | Owner | Title | Found in | Status |
+|---|---|---|---|---|---|
+| #B1 | T-003 | developer-1 | Register/login accept trailing data after the JSON body (AC-003) | .ack/TEST-REPORTS/2026-12-24-R1.md (BUG-1-1) | Open |
+| #B2 | T-004 | developer-2 | Create/PATCH accept trailing data after the JSON body (AC-009) | R1 (BUG-1-2) | Open |
+| #B3 | T-003 | developer-1 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-3) | Open |
+| #B4 | T-004 | developer-2 | Unknown path or method returns a plain-text 404/405, not the JSON error (BR-22) | R1 (BUG-1-4) | Open |
